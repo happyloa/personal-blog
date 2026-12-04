@@ -7,11 +7,7 @@
 </div>
 
 <script>
-  import {
-    initReadingProgress,
-    cleanupReadingProgress,
-  } from "../scripts/reading-progress";
+  import { initReadingProgress } from "../scripts/reading-progress";
 
-  document.addEventListener("astro:page-load", initReadingProgress);
-  document.addEventListener("astro:before-swap", cleanupReadingProgress);
+  initReadingProgress();
 </script>

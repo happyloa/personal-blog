@@ -34,7 +34,7 @@ const filteredHeadings = headings.filter(
   ))}
 
 <script>
-  import { initTOC, cleanupTOC } from "../scripts/toc";
-  document.addEventListener("astro:page-load", initTOC);
-  document.addEventListener("astro:before-swap", cleanupTOC);
+  import { initTOC } from "../scripts/toc";
+
+  initTOC();
 </script>

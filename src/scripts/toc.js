@@ -1,19 +1,10 @@
-/** @type {IntersectionObserver | undefined} */
-let headingObserver;
-
-export function cleanupTOC() {
-  headingObserver?.disconnect();
-  headingObserver = undefined;
-}
-
 export function initTOC() {
-  cleanupTOC();
   const links = document.querySelectorAll(".toc-link");
   const headings = document.querySelectorAll("article h2[id], article h3[id]");
-  // The native details and anchor navigation work without this enhancement.
+  // 這段只負責標示目前段落；沒有它，<details> 與錨點連結照樣能用。
   if (!links.length || !headings.length || !("IntersectionObserver" in window))
     return;
-  headingObserver = new IntersectionObserver(
+  const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -26,5 +17,5 @@ export function initTOC() {
     },
     { rootMargin: "-15% 0px -65% 0px", threshold: 0 },
   );
-  headings.forEach((heading) => headingObserver?.observe(heading));
+  headings.forEach((heading) => observer.observe(heading));
 }

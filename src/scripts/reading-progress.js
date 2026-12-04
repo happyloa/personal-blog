@@ -1,13 +1,4 @@
-/** @type {(() => void) | undefined} */
-let dispose;
-
-export function cleanupReadingProgress() {
-  dispose?.();
-  dispose = undefined;
-}
-
 export function initReadingProgress() {
-  cleanupReadingProgress();
   const bar = document.querySelector(".reading-progress");
   const fill = bar?.querySelector("span");
   const article = document.querySelector(".reading-article");
@@ -79,9 +70,5 @@ export function initReadingProgress() {
   };
 
   motion.addEventListener("change", syncMotion);
-  dispose = () => {
-    stop();
-    motion.removeEventListener("change", syncMotion);
-  };
   syncMotion();
 }

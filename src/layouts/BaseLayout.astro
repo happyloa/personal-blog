@@ -1,5 +1,4 @@
 ---
-import { ClientRouter } from "astro:transitions";
 import { Font } from "astro:assets";
 import { navLinks, site, toJsonLd } from "../utils/site";
 import "../styles/global.css";
@@ -71,7 +70,6 @@ const siteJsonLd = {
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap"
       media="print"
-      transition:persist
     />
     <noscript>
       <link
@@ -122,8 +120,6 @@ const siteJsonLd = {
       is:inline
     ></script>
     <slot name="head" />
-
-    <ClientRouter />
   </head>
   <body id="top" class="min-h-screen">
     <a class="skip-link" href="#main-content">
@@ -205,15 +201,11 @@ const siteJsonLd = {
     </footer>
 
     <script>
-      import { initMermaid, cleanupMermaid } from "../scripts/mermaid";
+      import { initMermaid } from "../scripts/mermaid";
       import { initFonts } from "../scripts/fonts";
 
-      document.addEventListener("astro:page-load", () => {
-        initFonts();
-        initMermaid();
-      });
-
-      document.addEventListener("astro:before-swap", cleanupMermaid);
+      initFonts();
+      initMermaid();
     </script>
   </body>
 </html>

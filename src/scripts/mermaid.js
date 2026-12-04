@@ -58,10 +58,8 @@ function prepareMermaidBlock(pre) {
 }
 
 // 只在頁面確實有圖時才動態載入 mermaid，並只初始化一次。
-// 下載量依版本與圖表類型而異，升級後需重新量測瀏覽器的網路請求。
 // mermaid 內部各圖表類型與 katex／cytoscape 都是動態 import，用不到的類型不會下載。
-// 套件為專案自架（package.json 的 mermaid），Vite 會切成帶 hash 的獨立 chunk：
-// 「有圖才下載」的行為不變，但不再依賴第三方 CDN，CSP 也才能收回 script-src 'self'。
+// 套件由 Vite 切成帶 hash 的獨立 chunk、從本站載入，CSP 才能維持 script-src 'self'。
 /** @type {Promise<import("mermaid").Mermaid> | undefined} */
 let mermaidReady;
 
@@ -103,20 +101,10 @@ function loadMermaid() {
   return mermaidReady;
 }
 
-/** @type {IntersectionObserver | undefined} */
-let observer;
-let pageGeneration = 0;
 let renderQueue = Promise.resolve();
 
-export function cleanupMermaid() {
-  observer?.disconnect();
-  observer = undefined;
-  pageGeneration += 1;
-}
-
-/** @param {HTMLPreElement} pre @param {number} generation */
-async function renderBlock(pre, generation) {
-  if (generation !== pageGeneration || !pre.isConnected) return;
+/** @param {HTMLPreElement} pre */
+async function renderBlock(pre) {
   /** @type {HTMLDivElement | undefined} */
   let shell;
 
@@ -126,8 +114,6 @@ async function renderBlock(pre, generation) {
     await document.fonts
       .load(`1em ${bodyFontFamily()}`, pre.textContent)
       .catch(() => {});
-    // 載入期間可能已換頁，不能把舊頁的圖表插進新頁。
-    if (generation !== pageGeneration || !pre.isConnected) return;
     const block = prepareMermaidBlock(pre);
     shell = block.shell;
     // suppressErrors 讓單一張圖的語法錯誤不會中斷同頁其他圖表的渲染。
@@ -136,7 +122,7 @@ async function renderBlock(pre, generation) {
       suppressErrors: true,
     });
   } catch (error) {
-    // chunk 載入失敗或初始化拋錯時清掉快取，讓下次換頁還有機會重試。
+    // chunk 載入失敗或初始化拋錯時清掉快取，下一張圖還有機會重試。
     mermaidReady = undefined;
     console.error("[mermaid] 圖表初始化失敗", error);
   } finally {
@@ -145,8 +131,6 @@ async function renderBlock(pre, generation) {
 }
 
 export function initMermaid() {
-  cleanupMermaid();
-  const generation = pageGeneration;
   const blocks = document.querySelectorAll(
     'pre[data-language="mermaid"]:not(.mermaid-source pre)',
   );
@@ -155,7 +139,7 @@ export function initMermaid() {
   const scheduleRender = (pre) => {
     if (!pre.textContent.trim()) return;
     // Mermaid 共用渲染狀態，逐張處理，避免同時產生 SVG 時互相干擾。
-    renderQueue = renderQueue.then(() => renderBlock(pre, generation));
+    renderQueue = renderQueue.then(() => renderBlock(pre));
   };
 
   if (!("IntersectionObserver" in window)) {
@@ -167,15 +151,15 @@ export function initMermaid() {
   if (blocks.length === 0) return;
 
   // 接近畫面才下載圖表程式；載入期間保留原始程式碼，讓內容仍可閱讀。
-  observer = new IntersectionObserver(
+  const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach(({ target, isIntersecting }) => {
         if (!isIntersecting || !(target instanceof HTMLPreElement)) return;
-        observer?.unobserve(target);
+        observer.unobserve(target);
         scheduleRender(target);
       });
     },
     { rootMargin: "600px" },
   );
-  blocks.forEach((pre) => observer?.observe(pre));
+  blocks.forEach((pre) => observer.observe(pre));
 }

@@ -1,4 +1,4 @@
-/* Only application sources contribute utilities; QA scripts and reports must not change the bundle. */
+/* 只掃描 src/ 產生 utility，根目錄的設定檔、README 與測試不會影響輸出的 CSS。 */
 @import "tailwindcss" source("../");
 
 @plugin '@tailwindcss/typography';
@@ -830,7 +830,7 @@
     @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-base;
   }
 
-  /* Use an inset line so section highlighting does not move the TOC text. */
+  /* 用內陰影畫左側線，標示目前段落時目錄文字不會位移。 */
   .toc-link[aria-current] {
     box-shadow: inset 2px 0 0 var(--color-primary);
   }
@@ -1027,16 +1027,9 @@ figure img {
   }
 }
 
-/* Reduced motion covers site interactions as well as router transitions. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 
   *,
