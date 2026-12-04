@@ -21,7 +21,7 @@ export function archivePageURL(page) {
 }
 
 /**
- * Split already-published, sorted posts at build time. Guard reserved routes before output.
+ * 把已發布且排序好的文章切成分頁，並檢查文章網址是否與分頁網址衝突。
  * @param {Post[]} posts
  * @returns {Post[][]}
  */

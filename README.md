@@ -55,7 +55,7 @@ category: learning
 | `web-basics`     | 網頁基礎 |
 | `mindset`        | 心理     |
 
-正文從 `h2` 開始，目錄收錄 `h2`、`h3`。圖表使用 `mermaid` 程式碼圍欄；寬表格包在 `<div class="table-wrapper" tabindex="0" role="group" aria-label="表格（可水平捲動）">` 中。
+正文從 `h2` 開始，目錄收錄 `h2`、`h3`。圖表使用 `mermaid` 程式碼圍欄；寬表格包在 `<div class="table-wrapper" tabindex="0" role="group" aria-label="<表格名稱>（可水平捲動）">` 中。
 
 文章內圖片放在 `public/images/posts/<slug>/`，使用 `/images/posts/<slug>/photo.webp` 引用，並填寫 `width`、`height` 與適合的載入屬性。
 
