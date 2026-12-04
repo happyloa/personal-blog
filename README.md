@@ -6,7 +6,7 @@ Astro + Tailwind CSS 靜態部落格，部署於 Cloudflare Pages。以 Markdown
 
 ## 開發
 
-使用 [`.node-version`](.node-version) 指定的 Node.js 24 與 npm。
+使用 [`.node-version`](.node-version) 指定的 Node.js 26 與 npm。
 
 ```bash
 npm ci
