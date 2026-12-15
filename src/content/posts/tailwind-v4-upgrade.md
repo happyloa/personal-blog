@@ -2,17 +2,17 @@
 title: Tailwind CSS v4 升級指南 — 速度更快、體積更小、寫法更自由
 description: v4 推出一年後的升級重點整理：設定從 JS 檔改成在 CSS 的 @theme 裡定義變數，舊的 tailwind.config.js 仍可透過 @config 沿用。
 date: 2026-02-19
-updated: 2026-11-13
+updated: 2026-12-15
 category: learning
 ---
 
-Tailwind CSS v4 重新設計了 CSS 引擎，保留 Utility-First 的使用方式，也調整了配置方式與建置效能。
+從 Tailwind CSS v3 升到 v4，切版時一樣是把 utility class 寫在 HTML 裡。比較有感的差別是設定檔搬到哪裡、建置工具怎麼接，還有原本沒指定顏色的邊框，升級後看起來可能不一樣。
 
 v4.0 在 2025 年 1 月正式發布。推出一年、生態系與周邊工具跟上之後，我回頭整理了升級重點，著重在實際搬遷時容易卡住的地方。
 
 ## 設定方式與建置效能
 
-v4 把預設的配置方式從 JavaScript 設定檔換成了 CSS 變數。舊的 `tailwind.config.js` 仍可透過 `@config` 指令沿用，但新專案可以直接在 CSS 裡用 `@theme` 設定。
+v4 把預設的配置方式從 JavaScript 設定檔換成了 CSS 變數。舊的 `tailwind.config.js` 仍可透過 `@config` 指令載入，不過 v4 不再自動偵測這個檔案，舊設定裡的 `corePlugins`、`safelist` 和 `separator` 也不支援了。新專案可以直接在 CSS 裡用 `@theme` 設定。
 
 [官方 v4 發布文章](https://tailwindcss.com/blog/tailwindcss-v4)提到，完整建置最高約快 5 倍，未新增 CSS 的增量建置則超過 100 倍。文中以 Catalyst 測試得到的中位數分別是 3.78 倍和 182 倍；有新增 CSS 時的增量建置則是 8.8 倍。這些是官方專案的測試結果，自己的專案還是要實際量測。
 

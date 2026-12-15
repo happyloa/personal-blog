@@ -2,22 +2,23 @@
 title: DNS 深度解析 — 網路世界的地址簿與導航系統
 description: 接著 DNS 入門往下看遞迴與迭代查詢、常用紀錄、TTL 和 DoH，並用 nslookup 排查網址連不上的問題。
 date: 2026-02-12
+updated: 2026-12-15
 category: web-basics
 ---
 
-在[網路運作原理](/posts/how-the-internet-works/)裡，我提過 DNS（Domain Name System）會把網址轉換為 IP 位址。這篇接著看查詢怎麼進行，以及網站還在運作、卻因 DNS 問題連不上時，可以從哪裡查起。
+在[網路運作原理](/posts/how-the-internet-works/)裡，我提過 DNS（Domain Name System）會查出網址裡主機名稱對應的 IP 位址。這篇接著看查詢怎麼進行，以及網站還在運作、卻因 DNS 問題連不上時，可以從哪裡查起。
 
 ## DNS 的階層式架構
 
 DNS 是分散式、階層式的資料庫系統，可以用跨國公司的組織架構來理解各層的分工：
 
 1. **根名稱伺服器（Root Nameservers）**：總公司，知道每個頂級網域（.com, .tw, .org）的負責人在哪。
-2. **頂級網域名稱伺服器（TLD Nameservers）**：部門經理，管理特定結尾的網域（例如 .com 的註冊局）。
-3. **權威名稱伺服器（Authoritative Nameservers）**：專案負責人，真正知道該網域 IP 的伺服器（通常是 Cloudflare, AWS Route53 或你的網域註冊商）。
+2. **頂級網域名稱伺服器（TLD Nameservers）**：像部門經理。問它某個 .com 網域在哪裡查，它可以告訴你下一步該問哪些名稱伺服器。
+3. **權威名稱伺服器（Authoritative Nameservers）**：像專案負責人，依自己管理的區域資料回答。除了 IP，也可能查到別名或郵件伺服器等紀錄。Cloudflare 和 AWS Route 53 都有提供這類服務。
 
 ## 當你輸入 google.com 時發生了什麼事？
 
-這個過程叫做 DNS 解析，包含兩種查詢方式。使用者向遞迴解析器發出遞迴查詢（Recursive Query），請它查到底並回傳答案。解析器再向 Root、TLD、權威伺服器發出迭代查詢（Iterative Query），一路取得下一站的線索，直到找到答案：
+這個過程叫做 DNS 解析，包含兩種查詢方式。使用者向遞迴解析器發出遞迴查詢（Recursive Query），請它查到底並回傳答案。假設沒有可用的快取，也沒把查詢轉交給別的解析器，解析器就向 Root、TLD、權威伺服器發出迭代查詢（Iterative Query），一路取得下一站的線索，直到找到答案：
 
 ```mermaid
 sequenceDiagram
@@ -37,7 +38,7 @@ sequenceDiagram
     Resolver-->>User: IP 是 142.250.1.1
 ```
 
-**遞迴解析器（Recursive Resolver）** 通常由你的 ISP（例如中華電信）或公共 DNS（Google 8.8.8.8, Cloudflare 1.1.1.1）提供。它負責幫你跑腿問路，並且**快取（Cache）** 結果。下次再問同樣的網址，它就不用重新跑一次流程了。
+**遞迴解析器（Recursive Resolver）** 通常由你的 ISP（例如中華電信）或公共 DNS（Google 8.8.8.8, Cloudflare 1.1.1.1）提供。它負責幫你跑腿問路，並且**快取（Cache）** 結果。下次查同一個名稱和紀錄類型，只要快取還能用，就不用從頭問一次。
 
 ## 常見的 DNS 紀錄類型
 
@@ -65,7 +66,7 @@ sequenceDiagram
 
 原本是用來放任意文字說明，現在主要用於**驗證與安全性**。
 
-- **SPF（Sender Policy Framework）**：列出哪些伺服器可以代表網域寄信，讓收件端檢查。它有驗證範圍的限制，不能單靠 SPF 就擋住所有冒名郵件。
+- **SPF（Sender Policy Framework）**：讓收件端檢查寄信主機的 IP 是否獲得信封寄件人網域或 HELO 網域授權。它不直接驗證你在信件上看到的 From 欄位。它有驗證範圍的限制，不能單靠 SPF 就擋住所有冒名郵件。
 - **網域所有權驗證**：Google Search Console 或 SSL 憑證驗證時常會要求加一筆 TXT 紀錄。
 
 ## DNS 故障排查（Troubleshooting）
@@ -80,7 +81,7 @@ sequenceDiagram
 nslookup google.com
 ```
 
-如果看到 `ServFail` 或找不到 IP，但在手機 4G 網路上正常，那很可能是你的 DNS 伺服器有問題。可以嘗試將電腦的 DNS 改為 `8.8.8.8`（Google）或 `1.1.1.1`（Cloudflare）。
+如果電腦查到 `SERVFAIL`，手機走行動網路卻正常，只能先確定兩邊結果不同。權威伺服器連不上、DNSSEC 驗證失敗，都可能出現這個錯誤。查公開網域時，可以用 `nslookup example.com 8.8.8.8` 比較結果，不用先改整台電腦的設定。公司內部網域則要用公司指定的解析器。
 
 ### 2. 檢查 TTL（Time To Live）
 

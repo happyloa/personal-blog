@@ -2,7 +2,7 @@
 title: Figma to Code 工作流程分享
 description: 我會如何整理 Figma 的色票、字體、元件與互動狀態，再對應到 Vue、TypeScript 和 Tailwind，並和設計師同步修改。
 date: 2023-06-20
-updated: 2026-11-13
+updated: 2026-12-15
 category: tech-deep-dive
 ---
 
@@ -12,7 +12,7 @@ category: tech-deep-dive
 
 Figma 是業界常用的設計工具，對前端工程師來說，這幾個功能很方便：
 
-1. **瀏覽器就能開**：不用裝軟體，收到連結就能看設計稿
+1. **瀏覽器就能開**：不用裝軟體，有檢視權限就能開連結看設計稿
 2. **即時同步**：設計師改了什麼馬上就能看到
 3. **Dev Mode**：專門給工程師看的模式，可以看到尺寸、間距、顏色等資訊
 4. **匯出資源方便**：圖片、icon 可以直接匯出需要的格式和尺寸
@@ -186,7 +186,7 @@ const buttonClasses = computed(() => {
 </template>
 ```
 
-Figma 裡的 disabled 狀態也要對應到程式碼：`disabled:` 讓停用的按鈕變淡、游標換成禁止符號；hover 樣式寫成 `hover:enabled:`，只在按鈕可用時套用，停用時滑過去就不會變色（`enabled` 變體需要 Tailwind v3.1 以上）。
+設計稿裡按鈕停用時，滑鼠移上去也不該變色。所以我把 hover 樣式寫成 `hover:enabled:`，只有按鈕能按的時候才套用。`disabled:` 則用來調整透明度和游標。這裡用到的 `enabled` 變體是 [Tailwind CSS v3.1 新增的功能](https://tailwindcss.com/blog/tailwindcss-v3-1)。
 
 TypeScript 會在型別檢查時提醒 variant 和 size 是否符合定義。不過，API 或使用者輸入的資料仍需要執行時驗證，型別宣告本身不會擋下錯誤資料。
 
@@ -223,7 +223,7 @@ Code Review 時確認新做的 UI 有使用共用元件，不是自己從頭寫�
 
 ### Dev Mode 怎麼用
 
-Figma 的 Dev Mode 是專門給工程師的檢視模式。切換到 Dev Mode 後，點選任何元素都可以看到：
+Figma 的 Dev Mode 是專門給工程師的檢視模式。切換到 Dev Mode 後，依照帳號權限和選到的圖層，可以檢查的項目包括：
 
 - 尺寸（寬、高）
 - 間距（padding、margin）
@@ -231,7 +231,7 @@ Figma 的 Dev Mode 是專門給工程師的檢視模式。切換到 Dev Mode 後
 - 字體資訊
 - CSS 屬性（雖然不一定直接能用，但可以參考）
 
-如果設計師有用 Auto Layout，還可以看到 Flexbox 的設定。
+設計師如果用 Auto Layout，我會先看排列方向、對齊方式和間距，再決定怎麼用 Flexbox 或 Grid 實作。
 
 ### 取得準確的尺寸
 

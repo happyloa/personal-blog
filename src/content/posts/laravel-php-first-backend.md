@@ -2,10 +2,11 @@
 title: 用 Vue 的觀念理解 Laravel：前端工程師的後端入門筆記
 description: 從熟悉的 Vue Router、元件、props、Pinia 與表單出發，對照 Laravel 的路由、Blade、Controller 與 Eloquent，建立理解 PHP 後端的第一張地圖。
 date: 2026-09-10
+updated: 2026-12-15
 category: learning
 ---
 
-學一個新框架時，我比較習慣先找熟悉的東西當入口。既然已經用 Vue 寫過頁面、切過元件，也處理過路由與 API，那接觸 Laravel 時，能不能拿這些觀念來對照，讓自己更快進入狀況？
+剛碰 Laravel 時，我習慣先拿寫 Vue 時用過的東西來對照。
 
 例如看到 Route，我會想到 Vue Router；看到 Blade component，我會想到 Vue 元件；看到 Model，則很容易聯想到平常放資料的 Pinia store。
 
@@ -190,7 +191,7 @@ Pinia store 管理的是前端應用的共享狀態，例如目前顯示的筆�
 
 Eloquent Model 則是 PHP 裡操作資料庫記錄的工具。像 `Note::query()` 會建立查詢，`get()` 才取得結果；修改模型屬性後，通常還要呼叫 `save()` 才會把變更寫入資料庫。相關行為見 [Eloquent 文件](https://laravel.com/docs/13.x/eloquent)。
 
-所以在 Vue 執行 `notes.value.push(newNote)`，只是更新前端陣列。若希望筆記重新整理後還在，就要經過請求、後端驗證與資料庫寫入，再用回傳結果更新畫面。
+所以在 Vue 執行 `notes.value.push(newNote)`，只是更新前端陣列。若希望筆記存回這個 Laravel 專案的資料庫、換裝置登入也讀得到，就要經過請求、後端驗證與資料庫寫入，再用回傳結果更新畫面。
 
 這也是學後端時要多想的一步：畫面上已經有資料，跟資料已經成功保存，是兩件需要分別確認的事。
 

@@ -2,11 +2,11 @@
 title: DNS 是什麼？— 用門牌號碼來理解網路世界的地址系統
 description: 用門牌和查號台理解域名、IP 與 DNS 查詢，認識 A、AAAA、CNAME 等紀錄，再試著查出一個網站的位址。
 date: 2026-02-07
-updated: 2026-11-13
+updated: 2026-12-15
 category: web-basics
 ---
 
-在瀏覽器輸入 `www.google.com` 並按下 Enter 後，電腦需要先查出對應的 IP 位址，才知道去哪裡連線。這項查詢由 DNS 處理。
+在瀏覽器輸入 `www.google.com`，電腦怎麼知道要連到哪個 IP？如果沒有現成的連線，也找不到還能用的快取紀錄，通常就得透過 DNS 查一次。
 
 ## 先來想像一個生活情境
 
@@ -108,7 +108,7 @@ sequenceDiagram
 
 ## 常見的 DNS 記錄類型
 
-DNS 不只能翻譯 IP 位址，它其實像一本功能很多的通訊錄：
+除了查網域名稱對應的 IP，DNS 這本通訊錄還能記下其他資料。
 
 <div class="table-wrapper" tabindex="0" role="group" aria-label="表格（可水平捲動）">
 
@@ -122,13 +122,13 @@ DNS 不只能翻譯 IP 位址，它其實像一本功能很多的通訊錄：
 
 </div>
 
-MX 記錄存的是主機名稱，寄件端還要再查它的 A／AAAA 記錄，才拿得到 IP。
+一般 MX 記錄提供收信主機的名稱，寄件端還要取得對應的 A／AAAA 記錄。另有一種 [Null MX](https://www.rfc-editor.org/rfc/rfc7505.html)，用 `0 .` 表示這個網域不收信。
 
 舉個例子：當你設定自訂域名給你的部落格時（像是我把自己的網站指向 Cloudflare），可以用 A／AAAA 記錄把名稱直接指向 IP，或用 CNAME 記錄把子網域（例如 `blog.worksbyaaron.com`）指向平台提供的主機名稱（例如 `xxx.pages.dev`），DNS 會再沿著那個名稱查出 IP。
 
 `worksbyaaron.com` 本身是這個 DNS 區域的最上層（zone apex），依規範不能設 CNAME：CNAME 不能和其他記錄並存，而這一層一定有 SOA 和 NS 記錄。Cloudflare 能讓你在這裡填 CNAME，是靠 CNAME flattening 在回應查詢時直接回傳最終的 IP。
 
-CNAME 的「搬到對面」只是在查詢時沿著另一個名稱找位址，不會自行改掉瀏覽器網址。要讓網址列跳到新網址，還需要網站伺服器回傳 HTTP 重新導向。
+CNAME 的「搬到對面」只是在查詢時沿著另一個名稱找位址，不會自行改掉瀏覽器網址。要讓網址列跳到新網址，常見做法是由網站伺服器回傳 HTTP 重新導向。
 
 ## 為什麼有時候網站打不開？
 
@@ -168,10 +168,10 @@ nslookup google.com
 
 <div class="table-wrapper" tabindex="0" role="group" aria-label="表格（可水平捲動）">
 
-| DNS 服務       | 位址      | 特色         |
-| -------------- | --------- | ------------ |
-| Google DNS     | `8.8.8.8` | 速度快、穩定 |
-| Cloudflare DNS | `1.1.1.1` | 主打隱私保護 |
+| DNS 服務       | 位址      | 特色                      |
+| -------------- | --------- | ------------------------- |
+| Google DNS     | `8.8.8.8` | Google 提供的公共解析服務 |
+| Cloudflare DNS | `1.1.1.1` | 主打隱私保護              |
 
 </div>
 

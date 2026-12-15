@@ -2,7 +2,7 @@
 title: 用 AI 開發 WordPress 安全外掛 — Site Add-on Watchdog 開發分享
 description: 記錄 Site Add-on Watchdog 的開發過程：比對已知外掛漏洞、發送 Webhook 通知、安排 WP-Cron，以及 AI 協助的部分。
 date: 2025-12-15
-updated: 2026-11-13
+updated: 2026-12-15
 category: project
 ---
 
@@ -10,25 +10,23 @@ category: project
 
 ## 為什麼要做這個外掛
 
-WordPress 的外掛生態系很豐富，但也因此埋了不少資安隱患。很多網站管理者不會主動追蹤外掛的安全性更新，等到被駭了才知道有漏洞。
+網站裝了哪些外掛、現在用哪一版、更新紀錄裡有沒有提到安全修補，光是把這些資料一個個查完就蠻花時間的。
 
-這個外掛的目的就是自動化這個監控流程。它會定期檢查網站安裝的外掛版本，比對已知的安全漏洞資料庫，如果發現有風險就主動通知管理者。
+所以我把這幾步交給 Site Add-on Watchdog。它會定期比對版本和更新紀錄，發現風險就通知管理者。想再查 WPScan 的漏洞資料庫，要另外填自己的 API token。
 
 ## 主要功能
-
-這個外掛包含幾個核心功能：
 
 **自動化資安監控**
 
 - 定期掃描網站已安裝的外掛
 - 比對外掛版本與 Changelog 中的安全修補
-- 整合 WPScan API 查詢已收錄的漏洞資料
+- 填入 API token 後，透過 WPScan API 查詢已收錄的漏洞資料
 
 **通知系統**
 
 - 支援 Webhooks 串接
 - 可通知到 Slack、Discord、Microsoft Teams
-- 讓維運團隊能即時收到警報
+- 掃描發現風險後通知維運團隊，收到通知的時間還要看排程和傳送狀況
 
 **管理後台介面**
 
@@ -73,7 +71,7 @@ WordPress 外掛開發有一套自己的規範，像是 Hook 機制、設定頁�
 
 ### Webhook 通知機制
 
-通知系統採用 Webhook，使用者可以設定要通知到 Slack、Discord、Teams，或串接自己的系統。
+預設會寄 Email 給網站管理者。想把通知送到 Slack、Discord、Microsoft Teams 或自己的系統，要另外設定並啟用對應的 Webhook。
 
 Webhook 可以透過 HTTP 把通知送到指定網址，省去另外建立訊息機器人的部分流程。不過，Slack、Discord、Teams 接受的 payload 格式不一定相同，仍要依各平台的欄位與規格組出內容；不能把同一份 JSON 原封不動送到所有接收端。
 

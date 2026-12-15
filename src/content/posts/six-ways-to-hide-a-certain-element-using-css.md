@@ -2,7 +2,7 @@
 title: 用 CSS 隱藏網頁元素的六種方法 — 完整比較與無障礙考量
 description: display:none、visibility:hidden 差在哪？整理 6 種 CSS 隱藏元素的方法，深入比較其特性與無障礙（Accessibility）影響。
 date: 2024-04-20
-updated: 2026-11-13
+updated: 2026-12-15
 category: learning
 ---
 
@@ -24,7 +24,7 @@ category: learning
 
 - 元素完全從文件流中移除
 - 不佔據任何空間
-- **無法被螢幕閱讀器讀取**
+- 通常會從無障礙樹移除。不過，如果其他可見元素用 `aria-labelledby` 或 `aria-describedby` 指向這段文字，它仍可能成為那個元素的名稱或說明。詳見 [MDN 的 display 說明](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/display#accessibility)。
 - 無法被 Tab 鍵聚焦
 - 單靠上面的寫法，不會產生漸變動畫；新版 CSS 可以搭配離散轉場和起始樣式處理顯示／隱藏，需另外確認瀏覽器支援
 
@@ -44,7 +44,7 @@ category: learning
 
 - 元素視覺上消失
 - **佔據原本的空間**（會留下空白區域）
-- 無法被螢幕閱讀器讀取
+- 通常不會出現在無障礙樹裡。和前面一樣，其他元素仍可能引用這段文字當作名稱或說明
 - 無法被 Tab 鍵聚焦
 - 可以放進 transition，但屬於離散切換：轉場期間維持可見，隱藏時要等轉場結束才切成 hidden，本身不會漸變；要有淡出效果，得搭配 opacity（見情境三）
 - 子元素可以設定 `visibility: visible` 來單獨顯示
@@ -66,7 +66,7 @@ category: learning
 - 在 `<table>` 的列（`<tr>`）或欄（`<col>`）：規範定義為隱藏且不佔空間
 - 在 Flexbox 子項目：規範定義為隱藏且不佔用主軸空間，但瀏覽器實作可能不完整，有些仍會保留空間。正式環境使用前，請實測目標瀏覽器的排版結果
 - 在 Grid 子項目：規範並未給予特例，等同於 `visibility: hidden`，仍會佔據原本的空間
-- 在其他元素：等同於 `visibility: hidden`
+- 注音標註（ruby annotation）收合時也會移除標註所佔的空間。其餘一般元素：等同於 `visibility: hidden`
 
 **適用場景：** 動態顯示或隱藏表格的列或欄；若想用於 Flex 項目的切換，記得先確認目標瀏覽器是否支援「不佔空間」的行為，否則建議當成 `visibility: hidden` 的等效寫法使用。
 
@@ -118,7 +118,7 @@ category: learning
 - **螢幕閱讀器可以讀取**
 - 仍然可以被 Tab 鍵聚焦
 
-**適用場景：** 這是對無障礙友善的隱藏方式，適合用於「只給螢幕閱讀器看」的內容，例如跳轉連結（Skip Link）、表單的輔助說明文字。
+**適用場景：** 表單欄位的補充說明，畫面上不顯示，但希望螢幕閱讀器能讀到。跳到主內容的連結如果也這樣藏，記得讓它在鍵盤焦點移過去時顯示出來。
 
 **改良版寫法（更安全）：**
 
@@ -152,7 +152,7 @@ category: learning
 
 - 元素被裁切成不可見
 - 佔據原本的空間
-- 無法被點擊（被裁切的區域不會觸發事件）
+- 滑鼠點不到被裁掉的區域，但鍵盤或程式仍可能觸發 click 事件
 - 螢幕閱讀器可以讀取
 - 仍然可以被 Tab 鍵聚焦
 - 可以套用 CSS transition 動畫
@@ -169,12 +169,12 @@ category: learning
 | `visibility: hidden`    |    ✅    |   ❌   |     ❌     |     ❌      |  離散  |
 | `visibility: collapse`  | 看情況＊ |   ❌   |     ❌     |     ❌      |  離散  |
 | `opacity: 0`            |    ✅    |   ✅   |     ✅     |     ✅      |   ✅   |
-| Position 移出螢幕       |    ❌    |   ❌   |     ✅     |     ✅      |   ❌   |
+| Position 移出螢幕       |    ❌    |   ❌   |     ✅     |     ✅      |   ✅   |
 | `clip-path: inset(50%)` |    ✅    |   ❌   |     ✅     |     ✅      |   ✅   |
 
 </div>
 
-這張表以單獨使用上述基本寫法為準；`display: none` 的離散轉場需要額外設定。`visibility` 標成「離散」，表示它可以放進 transition，但不會漸變。移出螢幕的元素沒有消失，仍可能接受程式操作或鍵盤聚焦。
+這張表看的是單獨套用這些樣式後的結果。「可 Tab 聚焦」假設原本就能用 Tab 移到該元素，「可點擊」指能用滑鼠直接點到。`left` 等定位屬性本身也能做動畫，表裡的移出螢幕範例只設定了固定位置。`display: none` 的離散轉場需要額外設定。`visibility` 標成「離散」，表示它可以放進 transition，但不會漸變。移出螢幕的元素沒有消失，仍可能接受程式操作或鍵盤聚焦。
 
 ＊`visibility: collapse` 的空間處理依元素類型與瀏覽器而異。規範要求 table 列／欄收合後移除對應空間，但跨列儲存格與部分瀏覽器實作仍可能有差異，不能一概保證版面結果。Flex 的主軸收合也要確認瀏覽器支援；Grid 則按 `visibility: hidden` 處理。可對照 [MDN 的實作注意事項](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/visibility#notes)，並測試實際表格內容。
 
@@ -227,7 +227,7 @@ category: learning
 }
 ```
 
-元素固定加上 `.fade`，再切換 `.fade-hidden` 和 `.fade-visible`。這樣可以有淡入淡出效果，又不會讓隱藏的元素被意外互動。
+元素固定加上 `.fade`，再切換 `.fade-hidden` 和 `.fade-visible`。要留意淡出的 0.3 秒內，`visibility` 還可能是 `visible`。`pointer-events: none` 擋不住鍵盤聚焦。如果一開始淡出就得停止互動，先把焦點移到合適的位置，再替這個區塊加上 `inert`，重新顯示時記得移除。
 
 瀏覽器會依切換後那組樣式的 transition 決定要不要播放轉場，所以 transition 要寫在兩種狀態都會套用的 `.fade` 上。如果只寫在 `.fade-hidden`，換成 `.fade-visible` 時沒有 transition，元素會直接出現，只有淡出有動畫。`visibility` 放進 transition，是為了讓它等 opacity 淡出結束才變成 hidden。
 

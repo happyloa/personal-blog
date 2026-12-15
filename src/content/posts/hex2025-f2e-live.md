@@ -2,7 +2,7 @@
 title: 用 Nuxt 練熟切版與互動：六角學院網頁切版直播班三個作業心得
 description: 已有正式專案經驗後，我用 Nuxt 3／4 與 Tailwind 完成電商、職涯媒合和旅遊網站作業，練習版面、表單與示範用的狀態管理。
 date: 2025-09-21
-updated: 2026-11-13
+updated: 2026-12-15
 category: project
 ---
 
@@ -74,7 +74,7 @@ category: project
 
 ### WorkWay 的主要功能與技術
 
-這個專案的核心功能包括：
+這次我做了這幾個功能。
 
 - 首頁與服務方案介紹
 - 關於我們與聯絡表單
@@ -144,7 +144,7 @@ category: project
 
 從專案一到專案三，逐步累積使用的套件：
 
-1. **基礎套件**（所有專案都用到）
+1. **基礎套件**（這三個專案都用到）
    - Nuxt Google Fonts：引入 Google 字體
    - Nuxt Swiper：實作輪播效果
 2. **進階套件**（專案二、三）
@@ -152,7 +152,7 @@ category: project
    - Nuxt AOS：滾動動畫
 
 3. **專案三更完整運用**
-   - Composables、Plugins、Utils 等目錄結構（Nuxt 3 起就有，但這次才真正用上）
+   - Composables、Plugins、Utils 等目錄結構（Nuxt 3 也支援這些目錄，但這次才真正用上）
 
 ### 設計與優化工具
 

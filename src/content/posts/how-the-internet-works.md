@@ -2,7 +2,7 @@
 title: 網路是怎麼運作的？— 從海底電纜到你的螢幕
 description: 海底電纜承載超過 99% 的國際資料流量。從線路、ISP 到伺服器與瀏覽器，看看網頁內容如何經過網路傳到你的螢幕。
 date: 2026-02-11
-updated: 2026-11-13
+updated: 2026-12-15
 category: web-basics
 ---
 
@@ -33,15 +33,15 @@ flowchart LR
 這些電纜：
 
 - [TeleGeography 估計](https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions)，2026 年初使用中的電纜總長度已超過 150 萬公里
-- 直徑大約跟花園水管一樣粗
+- 大部分深海段大約跟花園水管一樣粗，靠岸處多了保護層，可能更粗
 - 裡面是極細的光纖，用光訊號傳輸資料；光在光纖裡的速度比真空中的光速慢
-- 由 Google、Meta、Microsoft 等科技公司和電信商共同出資鋪設
+- 有些由電信商合資，有些由 Google、Meta、Microsoft 等科技公司投資或參與建設
 
 打開美國的網站時，資料可能真的穿過太平洋底下的電纜。不過如果網站透過 CDN 在鄰近地區部署快取，熱門內容就不必每次跨海，詳見〈[CDN 與 Edge Computing](/posts/cdn-edge-computing/)〉。
 
 ### 那 Wi-Fi 和行動網路呢？
 
-Wi-Fi 和 4G/5G 提供最後一段的無線連接。以家中 Wi-Fi 為例，無線的是路由器到手機或電腦這一段，前面的資料傳輸則靠光纖、電纜和海底電纜。
+Wi-Fi 和 4G/5G 提供最後一段的無線連接。以家中 Wi-Fi 為例，無線的是路由器到手機或電腦這一段，前面常走光纖或其他線路，也可能用行動網路或衛星回傳。
 
 把它想成快遞的最後一哩路：
 
@@ -89,7 +89,7 @@ ISP 就是那個讓你的家庭網路「接上」全球網路的中間人。
 
 > **伺服器就是一台長時間開著、專門用來提供服務的電腦。**
 
-筆電和桌機都可以當伺服器，只要持續運行，並讓別人能透過網路連進來。
+筆電和桌機也能當伺服器。只要跑起提供服務的程式，讓需要使用它的裝置連得上就行，哪怕只在家裡的區域網路開十分鐘。
 
 ### 跟你的電腦有什麼不同？
 
@@ -111,7 +111,7 @@ ISP 就是那個讓你的家庭網路「接上」全球網路的中間人。
 
 Google、Amazon、Microsoft 這些大公司在全球各地都有**資料中心（Data Center）**。想像一個巨大的倉庫，裡面放著成千上萬台伺服器，有獨立的供電系統、冷卻系統和安全管制。
 
-你每次搜尋 Google、看 YouTube、滑 Instagram，請求最終會被送到這些資料中心裡的某一台伺服器上。不過熱門內容常常會先被鄰近的快取伺服器（CDN／Edge Server）攔下來，不用每次都跑到最遠的機房，詳見〈[CDN 與 Edge Computing](/posts/cdn-edge-computing/)〉一文。
+搜尋 Google、看 YouTube、滑 Instagram 都會用到伺服器。如果附近的快取伺服器（CDN／Edge Server）已經有能用的那份內容，不用每次都跑到最遠的機房，詳見〈[CDN 與 Edge Computing](/posts/cdn-edge-computing/)〉一文。
 
 ## Request 和 Response — 寄信和回信
 
@@ -149,9 +149,9 @@ Accept-Language: zh-TW
 翻譯成白話文：
 
 - **GET**：我想要「拿」某個東西（不是修改，只是看）
-- **/index.html**：我要的是首頁
+- **/index.html**：我要的是 /index.html 這份資源。它在這個例子裡是首頁
 - **Host**：我要去 `www.example.com` 這個網站
-- **User-Agent**：我用的是 Chrome 瀏覽器
+- **User-Agent**：這個簡化範例自稱是 Chrome，單看這行無法確認實際使用的瀏覽器
 - **Accept-Language**：我偏好繁體中文
 
 伺服器的 Response：
@@ -189,7 +189,7 @@ Content-Type: text/html
 └──────┴──────────┴────────────────────┘
 ```
 
-當你登入一個網站時，伺服器就是去資料庫裡查：「有沒有這個帳號？密碼對不對？」
+以帳號密碼登入為例，後端會找出帳號資料，再用密碼雜湊驗證輸入的密碼。資料庫不用保存一份能直接讀出來的密碼。
 
 ## 你可能不知道的網路小知識
 
@@ -207,7 +207,7 @@ Content-Type: text/html
 <link rel="icon" href="/favicon.ico" />
 ```
 
-雖然是小小的細節，但有沒有 favicon 會影響網站的專業感。你可以觀察一下，幾乎所有正式的網站都有自己的 favicon。
+同時開了十幾個分頁，標題都被擠到只剩幾個字的時候，這個小圖示就方便多了。
 
 ### 為什麼叫「瀏覽器」？
 

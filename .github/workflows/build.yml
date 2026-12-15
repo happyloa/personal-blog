@@ -33,4 +33,5 @@ jobs:
       - run: npm run check
       - run: npm run test:dependencies
       - run: npm run build
+      - run: npm run test:site
       - run: npm audit --audit-level=low

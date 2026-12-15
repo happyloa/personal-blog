@@ -2,14 +2,13 @@
 title: 連續搜尋時，怎麼避免舊結果蓋掉新結果？
 description: 從搜尋框的回應順序，聊聊 JavaScript 的 await、Promise 與 Event Loop，並用請求編號和 AbortController 處理過期結果、錯誤訊息與載入狀態。
 date: 2026-02-20
+updated: 2026-12-15
 category: tech-deep-dive
 ---
 
-搜尋框看起來很單純：輸入文字、查 API、把結果放到畫面。
-
 假設先輸入「滑鼠」，接著改成「無線滑鼠」。第二次搜尋比較快，畫面先顯示無線滑鼠；過了一下，第一次搜尋才回來，結果又變回滑鼠。輸入框明明已經改了，列表卻還在顯示上一個關鍵字。
 
-每次請求都成功，也可能出這個問題。最近整理 JavaScript 非同步時，我覺得拿搜尋框來想，比只看幾行 `console.log` 容易理解。
+打開 Network 一看，兩次請求都成功了。那為什麼列表還是錯的？
 
 ## await 會等，但每次搜尋還是各跑各的
 
@@ -128,7 +127,7 @@ async function searchProducts(keyword) {
 }
 ```
 
-取消請求時，用這裡的預設 `abort()` 會收到 `AbortError`，所以不顯示搜尋失敗。HTTP `404` 或 `500` 則不會讓 `fetch` 自動丟出錯誤，要自己檢查 `response.ok`，見 [MDN 的回應狀態說明](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#checking_response_status)。正式串接時也要檢查回傳資料的格式。
+請求或回應內容還在讀取時，呼叫預設的 `abort()` 通常會讓等待中的操作以 `AbortError` 結束，所以不顯示搜尋失敗。HTTP `404` 或 `500` 則不會讓 `fetch` 自動丟出錯誤，要自己檢查 `response.ok`，見 [MDN 的回應狀態說明](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch#checking_response_status)。正式串接時也要檢查回傳資料的格式。
 
 清空關鍵字時，編號仍然往前推、取消上一個請求，再清掉結果。這樣清空後，舊回應也不能把商品塞回畫面。
 

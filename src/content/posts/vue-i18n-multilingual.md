@@ -2,11 +2,11 @@
 title: Vue i18n 多語系網站開發實作 — 從設定到維護的經驗分享
 description: 從航運公司中英文網站的經驗，整理 Vue i18n 的註冊、語言切換、插值、複數與日期格式，也留意翻譯檔案和多語系 SEO。
 date: 2022-02-15
-updated: 2026-11-13
+updated: 2026-12-15
 category: learning
 ---
 
-之前做過一個航運公司的企業形象網站，需要支援中英文切換。以下整理使用 Vue i18n 的設定方式，以及開發和維護多語系網站時遇到的問題。
+之前幫航運公司做形象網站，要讓訪客在中文和英文之間切換。我用 Vue i18n 管翻譯，另外還得處理兩件事。重新整理後要記住剛選的語言，搜尋引擎也得找得到不同語言的頁面。
 
 ## 為什麼需要多語系
 
@@ -111,7 +111,7 @@ const switchLanguage = (lang) => {
 </template>
 ```
 
-如果用上面的 `v-model` 選擇器直接修改 `locale`，語言會切換，但不會自動執行 `switchLanguage`。要記住使用者的選擇，可以讓選擇器的 change handler 呼叫這個函式，或 watch 語言值再保存到 localStorage。以下先示範函式內的處理：
+如果用上面的 `v-model` 選擇器直接修改 `locale`，語言會切換，但不會自動執行 `switchLanguage`。要記住使用者的選擇，可以讓選擇器的 change handler 呼叫這個函式，或 watch 語言值再保存到 localStorage。下面這段要換掉前面的 `switchLanguage`，兩段一起貼在同一個 scope 會重複宣告：
 
 ```javascript
 // 切換語言時

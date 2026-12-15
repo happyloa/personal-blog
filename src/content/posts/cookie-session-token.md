@@ -1,7 +1,8 @@
 ---
 title: Cookie、Session、Token：登入狀態到底存在哪裡？
-description: HTTP 不會記得你是誰，登入狀態得靠 Cookie、Session 或 Token 帶著走。整理三者的關係、Token 該放哪裡，以及 HttpOnly、SameSite 和 XSS、CSRF 的關聯。
+description: 登入後換頁，網站怎麼知道是你？用 Session ID 和 JWT 兩種做法，看看 Cookie 在哪裡派上用場，以及 HttpOnly、SameSite 分別能防什麼。
 date: 2026-11-14
+updated: 2026-12-15
 category: web-basics
 ---
 
@@ -16,7 +17,7 @@ category: web-basics
 - 身分資料存在哪一邊：存在伺服器，客戶端只拿一個編號，這是 Session；把資料簽名後交給客戶端保管，這是自帶內容的 Token，最常見的格式是 JWT。
 - 客戶端把憑證放哪裡、怎麼送回來：放在 Cookie，由瀏覽器自動附上；或由程式自己保存，再放進 `Authorization` 標頭。
 
-所以 Cookie 是存放和傳送的方式，Session 和 Token 是憑證的種類，兩邊可以交叉搭配：
+所以要分開看。Session 是一段工作階段，Session ID 是用來找回這段狀態的識別碼，本身也算一種 token。至於用 Cookie 還是自己加標頭，是另一個選擇。
 
 <div class="table-wrapper" tabindex="0" role="group" aria-label="憑證種類與存放方式的搭配（可水平捲動）">
 
@@ -27,13 +28,13 @@ category: web-basics
 
 </div>
 
-「Token」這個詞還會用在另一種東西上：只是一串隨機字串、資料仍然存在伺服器的 opaque token。[Laravel Sanctum 的 API token](https://laravel.com/framework/docs/13.x/sanctum#how-it-works) 就是這種，token 存在資料表裡，請求時放在 `Authorization` 標頭。它運作起來比較接近 Session ID，所以表格裡和 Session ID 放在同一列。這篇後面說的 Token，指的都是 JWT 這種自帶內容的。
+「Token」這個詞還會用在另一種東西上：客戶端不用解讀內容、由伺服器查驗的 opaque token。[Laravel Sanctum 的 API token](https://laravel.com/framework/docs/13.x/sanctum#how-it-works) 就是這種，資料表存的是 token 的 SHA-256 雜湊值，請求時放在 `Authorization` 標頭。它運作起來比較接近 Session ID，所以表格裡和 Session ID 放在同一列。這篇後面說的 Token，指的都是 JWT 這種自帶內容的。
 
 下面依序看 Cookie、Session、Token，再回來談怎麼搭配。
 
 ## Cookie：瀏覽器幫你保管、自動帶上的小資料
 
-伺服器在回應裡放一個 `Set-Cookie` 標頭，瀏覽器就會把這筆資料存起來。之後送請求到符合條件的網址時，瀏覽器會自動在 `Cookie` 標頭帶上它：
+伺服器在回應裡放一個 `Set-Cookie` 標頭，如果屬性合法、瀏覽器政策也允許，這筆資料才會存下來。之後送請求到符合條件的網址時，瀏覽器會自動在 `Cookie` 標頭帶上它：
 
 ```http
 HTTP/1.1 200 OK
@@ -62,15 +63,15 @@ Session 的做法是：登入成功後，伺服器產生一個隨機的 Session 
 - 權限改了，只要伺服器每次都重新查使用者資料，下一個請求就會拿到新的。
 - 客戶端拿到的只是一串沒有意義的編號，看不出任何內容。
 
-要付出的是每個請求都得查一次，而且伺服器要保存狀態。伺服器變成多台時，Session 得放在大家都讀得到的地方，例如 Redis，不能只存在某一台的記憶體裡。[高併發那篇](/posts/high-concurrency-system-design/)談水平擴展時提過同一件事。
+要付出的是每個請求都得查一次，而且伺服器要保存狀態。伺服器變成多台時，如果每次可能連到不同主機，常見做法是共用 Redis。也能把同一個人的請求固定送到同一台，但只存在那台記憶體的 Session，主機重啟就沒了。[高併發那篇](/posts/high-concurrency-system-design/)談水平擴展時提過同一件事。
 
 Session ID 必須猜不到。[OWASP 的 Session 管理指引](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-entropy)建議至少要有 64 bits 的亂度，實務上交給框架產生，不要自己用時間或流水號拼。
 
 ## Token（JWT）：把資料簽名後交給客戶端
 
-Token 的方向相反：伺服器不保存登入狀態，改成把「這個人是誰、什麼時候過期」寫進一段資料，簽名後整包交給客戶端。之後客戶端每次帶著它來，伺服器驗證簽章就能相信內容，不必查對照表。
+自帶內容的 token 可以把使用者識別碼、有效期限等資料簽好，交給客戶端保管。以登入用的 JWT 為例，伺服器要限定可接受的演算法，用可信的金鑰驗簽，再依用途核對簽發者、接收對象和有效時間。驗過這些，才輪到判斷這個人有沒有權限做眼前這件事。可對照 [JWT 安全實務](https://www.rfc-editor.org/rfc/rfc8725.html#section-3)。
 
-最常見的格式是 JWT（[RFC 7519](https://www.rfc-editor.org/rfc/rfc7519.html)），長得像三段用句點接起來的字串：
+常見的格式之一是 JWT（[RFC 7519](https://www.rfc-editor.org/rfc/rfc7519.html)）。下面用簽章版的緊湊格式（JWS Compact Serialization）當例子，三段資料中間用句點隔開。加密版的 JWE 緊湊格式則有五段，跟下面這串不同。
 
 ```text
 eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiIsImV4cCI6MTc5NDYxMDgwMH0.（簽章）
@@ -81,12 +82,12 @@ eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0MiIsImV4cCI6MTc5NDYxMDgwMH0.（簽章）
 - 簽章只保證內容沒被改過，不會把內容藏起來。任何拿到 token 的人都能解開 payload 來看，所以別把密碼或敏感資料放進去。
 - 伺服器一定要驗證簽章和有效期限。只解開 payload 就相信它，等於誰都能自己寫一張通行證。
 
-JWT 省掉了查表，多台伺服器或多個服務之間也不用共用 Session 儲存區，只要都拿得到驗證用的金鑰。
+如果需要的資訊都在 JWT 裡，各服務可以在本機驗證，不必共用 Session 儲存區。遇到要確認帳號有沒有停用、權限剛剛有沒有改的情況，仍可能需要查最新資料。
 
 它的代價在撤銷：token 簽出去之後，在過期前都有效。伺服器如果只驗簽章、什麼都不記，就沒辦法讓某一張 token 提前失效。常見的處理方式有兩種，各有成本：
 
-- 把 access token 的效期設短（例如幾分鐘到幾小時），另外發一個效期較長的 refresh token 來換新的。refresh token 客戶端也拿一份，但伺服器通常會留一筆紀錄，要撤銷時刪掉那筆就好。
-- 在伺服器維護一份撤銷名單，每個請求都查一次。這樣又回到「伺服器要保存狀態」，只是查的資料比 Session 少。
+- 把 access token 的效期設短（例如幾分鐘到幾小時），另外發一個效期較長的 refresh token 來換新的。refresh token 客戶端也拿一份，但伺服器通常會留一筆紀錄，撤銷這筆紀錄可以阻止後續換發，已發出的 access token 仍可能用到過期。
+- 在伺服器維護一份撤銷名單，每個請求都查一次。這樣又回到「伺服器要保存狀態」，需要多少空間，得看撤銷筆數和保留時間。
 
 所以「JWT 是無狀態的」只在不需要立即撤銷時成立。需要馬上登出、馬上收回權限的系統，多少還是得在伺服器記點東西。
 
@@ -103,7 +104,7 @@ JWT 省掉了查表，多台伺服器或多個服務之間也不用共用 Sessio
 
 </div>
 
-[OWASP 的 HTML5 安全指引](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage)明確建議不要把 Session 識別碼放在 `localStorage`，因為 JavaScript 永遠讀得到；Cookie 可以用 `HttpOnly` 降低這個風險。
+[OWASP 的 HTML5 安全指引](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage)明確建議不要把 Session 識別碼放在 `localStorage`，因為同源頁面上的 JavaScript 就能讀取它；Cookie 可以用 `HttpOnly` 降低這個風險。
 
 不過 `HttpOnly` 擋的只是「把憑證偷走」。網站如果被注入惡意腳本，那段腳本還是可以直接在使用者的頁面上送請求，瀏覽器一樣會帶上 Cookie。所以它是減輕損害的手段，XSS 本身還是得靠輸出時跳脫、CSP 這些方式防。
 
@@ -128,11 +129,11 @@ JWT 省掉了查表，多台伺服器或多個服務之間也不用共用 Sessio
 <details>
 <summary>補充：Domain、__Host- 前綴與有效期限</summary>
 
-`Domain` 決定哪些主機會收到這顆 Cookie。不寫的話，只有設定它的那台主機會收到；寫成 `Domain=example.com`，所有子網域也都會收到。子網域裡只要有一個不受你控制，它就收得到這顆 Cookie，所以登入用的 Cookie 通常不寫 `Domain`。
+`Domain` 決定哪些主機會收到這顆 Cookie。不寫的話，只有設定它的那台主機會收到；寫成 `Domain=example.com`，符合其他傳送條件時，這個網域和它的子網域都可能收到。子網域裡只要有一個不受你控制，它就有機會收到這顆 Cookie，所以登入用的 Cookie 通常不寫 `Domain`。
 
 不過不寫 `Domain` 只擋得住被讀走。子網域還是可以自己設一顆 `Domain=example.com` 的同名 Cookie，瀏覽器會把它一起送到你的主機，伺服器分不出哪一顆是自己發的，[RFC 6265](https://www.rfc-editor.org/rfc/rfc6265.html#section-8.6) 把這個問題叫 Weak Integrity。這一點要靠 `__Host-` 前綴處理。
 
-名稱以 `__Host-` 開頭的 Cookie，瀏覽器會強制檢查三件事：有 `Secure`、沒有 `Domain`、`Path=/`，不符合就拒收。這樣可以確保它只會送回設定它的那台主機，[MDN 的 Cookie 前綴說明](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#cookie_prefixes)有完整規則。
+名稱以 `__Host-` 開頭的 Cookie，支援這個前綴的瀏覽器會強制檢查三件事：有 `Secure`、沒有 `Domain`、`Path=/`，不符合就拒收。這樣可以確保它只會送回設定它的那台主機，[MDN 的 Cookie 前綴說明](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#cookie_prefixes)有完整規則。
 
 有效期限用 `Max-Age` 或 `Expires` 設定。兩個都沒寫的話，它是 session cookie，瀏覽器關閉時通常會清掉；不過有些瀏覽器的「恢復上次的分頁」功能會把它留著，不能把「關掉瀏覽器」當成登出機制。
 
@@ -154,14 +155,14 @@ JWT 省掉了查表，多台伺服器或多個服務之間也不用共用 Sessio
 
 [OWASP 的 CSRF 防護指引](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)把 `SameSite` 列為多一層的防護，建議搭配 token 這類主要手段，不要只靠它。
 
-token 由程式自己放進 `Authorization` 標頭時，別的網站沒辦法讓瀏覽器替它附上這個標頭，所以沒有 CSRF 的問題，風險轉到「程式讀得到 token」的 XSS 那一邊。例外是 HTTP Basic 這類由瀏覽器記住帳密的驗證，瀏覽器會自己帶上 `Authorization`，一樣要防 CSRF。
+token 由程式自己放進 `Authorization` 標頭時，別的網站沒辦法讓瀏覽器替它附上這個標頭，如果 API 只接受這種驗證方式，傳統上靠自動附帶憑證的 CSRF 就不容易成立，風險轉到「程式讀得到 token」的 XSS 那一邊。例外是 HTTP Basic 這類由瀏覽器記住帳密的驗證，瀏覽器會自己帶上 `Authorization`，一樣要防 CSRF。
 
 ## 我會怎麼選？
 
 這題沒有固定答案，我會先看系統的樣子：
 
-- 伺服器直接產生頁面的網站，例如一般的 Laravel 專案：用框架內建的 Session 加 Cookie 就好，登出和權限變更都即時，CSRF 防護框架也有。
-- 前後端分離、但前端和 API 在同一個網站底下：一樣可以用 `HttpOnly` Cookie。Laravel Sanctum 的 SPA 驗證就是這樣做的，[官方文件](https://laravel.com/framework/docs/13.x/sanctum#spa-authentication)說這個模式沿用 Laravel 內建的 Cookie Session，不使用任何 token，所以前端一樣要照文件處理 CSRF token。
+- 伺服器直接產生頁面的網站，例如一般的 Laravel 專案：用框架內建的 Session 加 Cookie 就好，登出時要讓伺服器端的 Session 失效，權限變更多久生效則看後端怎麼查和快取，CSRF 防護框架也有。
+- 前後端分離、但前端和 API 在同一個網站底下：一樣可以用 `HttpOnly` Cookie。Laravel Sanctum 的 SPA 驗證就是這樣做的，[官方文件](https://laravel.com/framework/docs/13.x/sanctum#spa-authentication)說這個模式沿用 Laravel 內建的 Cookie Session，不用 API token 驗證身分，所以前端一樣要照文件處理 CSRF token。
 - 手機 App 或給第三方呼叫的 API：沒有瀏覽器幫忙管 Cookie，通常發 token，放在 `Authorization` 標頭。
 - 多個服務要共用登入狀態：短效的 JWT 可以讓各服務自己驗證，不必都去查同一個 Session 儲存區，再另外安排換發和撤銷。
 

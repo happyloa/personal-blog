@@ -2,11 +2,11 @@
 title: 你可能還不知道的現代 CSS 功能 — Nesting、:has() 與 @container
 description: 用卡片與表單的例子，認識原生 CSS Nesting、:has() 與尺寸容器查詢，也留意它們和 SCSS、Media Query 的差別。
 date: 2026-02-18
-updated: 2026-11-13
+updated: 2026-12-15
 category: learning
 ---
 
-CSS 這幾年新增了不少實用功能，有些寫法以前得靠 SASS/SCSS，現在原生 CSS 就能處理。以下整理三個我覺得值得認識的功能。
+以前用 SCSS 寫的巢狀選擇器，現在可以直接搬回 CSS 嗎？像 `&:hover` 可以，`&__title` 就不行。除了巢狀寫法，這篇也會用到 `:has()` 和容器查詢。
 
 ## 1. 原生巢狀（Nesting）
 
@@ -48,7 +48,7 @@ CSS 這幾年新增了不少實用功能，有些寫法以前得靠 SASS/SCSS，
 
 過去我們可以從父層選取子層（Parent > Child），卻無法反過來依子層條件選取父層（Child < Parent）。
 
-`:has()` 讓你終於可以說：「如果這個卡片裡面有圖片，就讓卡片自動變成左右兩欄的 grid 版面」。
+`:has()` 讓你終於可以說：「如果這個卡片裡面有圖片，就讓卡片自動變成左右兩欄的 grid 版面」。 這裡看的是卡片裡有沒有套用 `.image` 的元素，光放一張沒加這個 class 的圖片不會觸發。
 
 ```css
 /* 如果 .card 裡面包含 .image，就讓 .card 變成 grid layout */
@@ -78,7 +78,7 @@ label:has(+ input:checked) {
 
 這種做法有個問題：一個卡片元件，放在側邊欄（窄）和放在主內容區（寬），我們希望它長得不一樣，可是 `@media` 不知道卡片現在在多寬的容器裡。
 
-尺寸容器查詢可以依符合條件的祖先容器調整樣式，不一定是緊鄰的父元素。下面先用 `container-type: inline-size` 建立可查詢寬度的容器：
+尺寸容器查詢可以依符合條件的祖先容器調整樣式，不一定是緊鄰的父元素。下面先用 `container-type: inline-size` 建立容器，查詢它的行內軸尺寸。在這個橫排範例裡，看的就是寬度：
 
 ```css
 .card-container {

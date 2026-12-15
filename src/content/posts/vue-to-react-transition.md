@@ -2,11 +2,11 @@
 title: 從 Vue 跳到 React 的開發心得 — 兩個框架的差異與轉換經驗
 description: 我從 Vue 開始做前端，接觸 React 後重新適應 JSX、state 更新和 Effect，用程式碼對照兩邊的寫法與容易誤會的地方。
 date: 2024-08-20
-updated: 2026-11-13
+updated: 2026-12-15
 category: learning
 ---
 
-我做前端是從 Vue 入門，後來工作上也接觸了 React 專案。換框架時，有些概念可以沿用，有些習慣得重新適應。以下整理我實際開發時感受到的差異。
+我做前端是從 Vue 入門，後來工作上才接觸 React。剛換過去時，光是一個計數器就得改掉原本的習慣。Vue 裡可以直接改 `count.value`，換成 React，為什麼要多呼叫一次 `setCount`？
 
 ## 為什麼要學 React
 
@@ -100,7 +100,7 @@ Vue 的生命週期可以作為理解用途的入口，但下面是近似對照�
 | ------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `onMounted`   | `useEffect(() => {}, [])`         | Vue 每次掛載時執行；React 在根節點啟用 StrictMode 的開發環境，會額外做一次 setup → cleanup → setup，檢查清理是否正確                |
 | `onUpdated`   | `useEffect(() => {})`             | 注意：這個寫法沒有 dependency array，第一次 render（也就是 mount）也會先執行一次，和 Vue 的 `onUpdated`（明確不含初次掛載）並不對等 |
-| `onUnmounted` | `useEffect` 的 cleanup function   | 容易忘記 cleanup，導致 event listener 重複綁定                                                                                      |
+| `onUnmounted` | `useEffect` 的 cleanup function   | 除了卸載，依賴改變時，React 也會先執行上一次的 cleanup，再執行新的 setup                                                            |
 | `watch`       | `useEffect` 搭配 dependency array | Vue 的 watch 預設不立即執行；React 的 Effect 在客戶端掛載後執行，也會在依賴改變後執行，不在伺服器渲染時執行                         |
 
 </div>
@@ -141,7 +141,7 @@ React 預期你把 state 當成 immutable 資料。要更新 `title`，就呼叫
 
 這個差異也讓兩邊的寫法習慣跟著不同：
 
-- **Vue**: `arr.push(item)`（開心！）
+- **Vue**: `arr.push(item)`（這裡假設 arr 是用 reactive 建立的陣列。用 ref 的話，在 script 裡要寫 arr.value.push(item)）
 - **React**: `setArr([...arr, item])`（麻煩但安全）
 - **Vue**: `obj.prop = 1`
 - **React**: `setObj({ ...obj, prop: 1 })`
@@ -238,7 +238,7 @@ useEffect(() => {
 
 ### 3. Conditional Hooks
 
-React Hooks 不能放在條件式裡面：
+像下面這種 `useState`，要在元件或自訂 Hook 的最上層呼叫，不能放進條件式裡：
 
 ```javascript
 // ❌ 錯誤
@@ -253,7 +253,7 @@ if (isLoggedIn) {
 }
 ```
 
-這個規則一開始會覺得很奇怪，但這是 React Hooks 的設計限制。
+React 19 的 `use` 雖然也叫 use，但它是另一個 API，可以在條件式或迴圈裡呼叫。前面用到的 `useState` 和 `useEffect` 都得遵守原本的規則。
 
 ## 哪個比較好？
 
@@ -280,9 +280,9 @@ if (isLoggedIn) {
 
 2. **接受 JSX**：一開始會不習慣，但寫久了會發現它的好
 
-3. **理解 Immutable**：這是 React 的核心觀念，一定要搞懂
+3. **練習更新物件**：試著改購物車裡某一筆商品的數量，看看哪些物件要複製、哪些可以沿用。
 
-4. **不要硬套 Vue 思維**：有些東西在 Vue 很自然，在 React 要換一種方式思考
+4. **對照兩邊的寫法**：挑一個用過 watch 的例子，想想換成 React，有哪些值在 render 時就能算出來，哪些真的需要 Effect
 
 5. **從 Next.js 開始也行**：如果已經會 Nuxt，直接學 Next.js 會很有代入感，學得也快
 

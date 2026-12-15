@@ -2,11 +2,11 @@
 title: 資料庫規劃筆記：從搶票、多對多關係到回歸測試
 description: 從搶票、商品分類與共用付款功能出發，整理最近對資料庫設計的思考，包括 Race condition、多對多關係、索引，以及修改功能時的測試與資料表調整。
 date: 2026-10-02
-updated: 2026-11-13
+updated: 2026-12-15
 category: tech-deep-dive
 ---
 
-最近在想一些資料庫設計的問題。像是票只剩一張，兩個人同時按下購買，要怎麼避免兩邊都買到？
+只剩最後一張票，兩個人同時按下購買，怎麼避免兩邊都買到？
 
 我一開始想到的是比送出時間，誰先送，票就給誰。但如果兩邊都已經讀到「還有一張」，然後各自建立訂單，還是可能賣出兩張。
 
@@ -18,7 +18,7 @@ category: tech-deep-dive
 
 商品分類也是，一個商品能放進幾個分類？同一組配對能不能重複？平常比較常查「商品有哪些分類」，還是「分類有哪些商品」？
 
-想好這些，再決定欄位和資料表。資料庫也能幫忙檢查：`NOT NULL` 要求欄位有值，外鍵檢查對應資料是否存在，唯一限制擋重複，`CHECK` 則能擋住庫存小於 0 這種值。[PostgreSQL 的限制條件文件](https://www.postgresql.org/docs/current/ddl-constraints.html)有例子。
+想好這些，再決定欄位和資料表。資料庫也能幫忙檢查：`NOT NULL` 要求欄位有值，外鍵檢查對應資料是否存在，唯一限制擋重複（預設允許多筆 NULL，必填欄位還要加 `NOT NULL`），`CHECK` 則能擋住庫存小於 0 這種值。[PostgreSQL 的限制條件文件](https://www.postgresql.org/docs/current/ddl-constraints.html)有例子。
 
 <details>
 <summary>補充：價格改了，舊訂單怎麼辦？時間又怎麼存？</summary>
@@ -236,7 +236,7 @@ LIMIT 25;
 
 `LIMIT 25` 規定最多回傳 25 筆，資料庫決定怎麼執行時也會把它算進去。如果能沿著索引照 `ORDER BY` 的順序讀，像用上面的 `(category_id, product_id)` 索引讀分類 3，湊滿 25 筆就能停；如果得先找出所有符合條件的資料再排序，要讀的量就不會因為 `LIMIT` 變少。想知道時間花在哪，可以用接近實際的資料量和分布，跑 `EXPLAIN (ANALYZE, BUFFERS)`，看資料庫讀了多少、花了多久。
 
-小表一筆一筆讀（Seq Scan）不一定慢；索引也佔空間，寫入時得更新。`ANALYZE` 會真的執行查詢，這裡用讀取範例，詳見[查詢執行過程的查看方式](https://www.postgresql.org/docs/current/using-explain.html)。
+小表一筆一筆讀（Seq Scan）不一定慢；索引也佔空間，寫入時得更新。`EXPLAIN ANALYZE` 會真的執行查詢，單獨的 `ANALYZE` 則是蒐集統計資料，這裡用讀取範例，詳見[查詢執行過程的查看方式](https://www.postgresql.org/docs/current/using-explain.html)。
 
 <details>
 <summary>補充：查詢慢在哪？下一頁也能換個查法</summary>
@@ -259,7 +259,7 @@ LIMIT 25;
 
 `$1` 是分類，`$2` 是上一頁最後的 ID。這叫游標分頁，但不方便直接跳到任意頁碼。若按建立時間排序而時間會重複，就得加 ID 一起排序、判斷下一頁從哪開始。
 
-游標條件要寫在配對表的 `pc.product_id`。如果寫成 `p.id > $2`，PostgreSQL 不會因為 `p.id = pc.product_id` 就把它轉成 `pc.product_id > $2`，`(category_id, product_id)` 索引就沒辦法直接從上一頁的位置往後讀。可以用 `EXPLAIN` 確認索引條件（Index Cond）同時有 `category_id` 和 `product_id`。
+這裡我把游標條件直接寫在 `pc.product_id` 上，對應配對表的 `(category_id, product_id)` 索引。即使有 `p.id = pc.product_id`，也別假設只寫 `p.id > $2` 就會讓配對表從上一頁的位置開始掃。拿兩種寫法跑 `EXPLAIN`，比對 `Index Cond` 裡有哪些條件，才知道這次用了哪個索引、從哪裡讀。
 
 翻頁期間，商品也可能被移入或移出分類。如果需要每一頁都看同一個時間點的資料，得另外設計。
 

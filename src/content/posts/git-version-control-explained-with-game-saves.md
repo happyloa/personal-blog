@@ -2,7 +2,7 @@
 title: Git 版本控制入門 — 用遊戲存檔來理解版本管理
 description: Git 就像遊戲存檔一樣，幫你記錄程式碼的每一個進度。本文用 RPG 遊戲的比喻介紹 Commit、Branch、Merge 等核心概念。
 date: 2026-02-08
-updated: 2026-11-13
+updated: 2026-12-15
 category: learning
 ---
 
@@ -29,7 +29,7 @@ category: learning
 
 ### 有 Git 的世界
 
-有了 Git，你只需要一個檔案。每次你做了修改覺得滿意，就「存一個檔」（在 Git 裡叫做 **commit**）。Git 會自動幫你記錄：
+有了 Git，就不用再替同一份檔案取一堆「最終版」的名字。把想留下的修改放進暫存區，再做一次 **commit**，就像存了一次檔。回頭看紀錄，可以查到這些資訊。
 
 - 什麼時候存的
 - 改了什麼東西
@@ -42,15 +42,15 @@ category: learning
 
 <div class="table-wrapper" tabindex="0" role="group" aria-label="表格（可水平捲動）">
 
-| 遊戲概念           | Git 的概念            | 說明                           |
-| ------------------ | --------------------- | ------------------------------ |
-| 存檔               | **Commit**            | 記錄當前的程式碼狀態           |
-| 讀取存檔           | **Checkout / Reset**  | 回到之前某個版本               |
-| 存檔列表           | **Log**               | 查看存檔記錄                   |
-| 不同路線的存檔分支 | **Branch**            | 在不影響主線的情況下嘗試新東西 |
-| 合併多條故事線     | **Merge**             | 把分支的修改合回主線           |
-| 雲端同步存檔       | **Push / Pull**       | 把存檔上傳到雲端 / 從雲端下載  |
-| 多人連線遊戲存檔   | **Remote Repository** | 大家共用的雲端存檔空間         |
+| 遊戲概念           | Git 的概念              | 說明                           |
+| ------------------ | ----------------------- | ------------------------------ |
+| 存檔               | **Commit**              | 記錄當前的程式碼狀態           |
+| 讀取存檔           | **git switch --detach** | 暫時切到舊版查看，不移動原分支 |
+| 存檔列表           | **Log**                 | 查看存檔記錄                   |
+| 不同路線的存檔分支 | **Branch**              | 在不影響主線的情況下嘗試新東西 |
+| 合併多條故事線     | **Merge**               | 把分支的修改合回主線           |
+| 雲端同步存檔       | **Push / Pull**         | 把存檔上傳到雲端 / 從雲端下載  |
+| 多人連線遊戲存檔   | **Remote Repository**   | 大家共用的雲端存檔空間         |
 
 </div>
 
@@ -68,7 +68,7 @@ Date:   2026-02-07
     feat: 新增會員登入功能
 ```
 
-- **commit ID**（`a1b2c3d`）：每個存檔的唯一編號
+- **commit ID**（例如 `a1b2c3d`）：這裡只顯示完整識別碼的前幾碼。要是好幾筆開頭一樣，就得多打幾碼才能分辨。
 - **Author**：誰做的修改
 - **Date**：什麼時候存的
 - **訊息**：這次改了什麼（你自己寫的備註）
@@ -111,7 +111,7 @@ main:     A --- B --- C --------- F
 feature:                D --- E
 ```
 
-圖中的 F 是合併時產生的 commit。如果開分支之後 main 一直沒有新的 commit，`git merge` 預設會直接把 main 移到 E（稱為 fast-forward），不會產生 F；想留下 F，可以用 `git merge --no-ff`，GitHub 預設的「Merge pull request」也是用這種方式合併。如果 main 在這段期間也有新的 commit，就沒辦法 fast-forward，`git merge` 會產生像 F 這樣的合併 commit。
+圖裡從 C 分出去之後，main 還停在 C。直接執行 `git merge`，預設只會把 main 往前移到 E，這叫 fast-forward。想留下圖裡的 F，可以用 `git merge --no-ff`。GitHub 的「Merge pull request」也會建立合併 commit。判斷能不能 fast-forward，要看 main 目前的 commit 是不是要合進來的版本的祖先。兩邊若各有對方沒有的 commit，分支就分岔了。
 
 這樣做的好處是：
 
@@ -183,7 +183,7 @@ git switch main
 git merge feature/dark-mode
 ```
 
-先回到主線，再把剛才那條路線的成果併進來。如果兩邊改到同一個地方，Git 會停下來要你決定保留哪一版，這就是所謂的「衝突（conflict）」。
+先回到主線，再把剛才那條路線的成果併進來。如果兩邊的修改沒辦法自動合併，Git 會停下來讓你整理出合併後的內容，這就是所謂的「衝突（conflict）」。
 
 ### 連結雲端存檔空間
 
@@ -199,7 +199,7 @@ git remote add origin https://github.com/你的帳號/你的專案.git
 git push -u origin main
 ```
 
-把你的存檔同步到遠端（GitHub）。就像把遊戲存檔上傳到雲端。`-u` 只有第一次要加，之後直接 `git push` 就好。
+上面的指令會把本機 main 推到 origin，`-u` 順便設定這個分支要追蹤的上游。沿用一般預設設定，之後在 main 上就能直接用 `git push`。換到新分支，還得看它有沒有設好自己的上游。
 
 ### 從雲端下載最新存檔
 
@@ -207,7 +207,7 @@ git push -u origin main
 git pull
 ```
 
-`git pull` 會先抓取遠端進度，再依設定用 merge 或 rebase 整合到目前分支。可以把它想成先下載雲端存檔，再和本機進度整合。如果本機和遠端都有新的 commit，又沒有設定整合方式，現行的 Git 會停下來，顯示錯誤訊息「Need to specify how to reconcile divergent branches」。這時可以用 `git pull --no-rebase`（merge）或 `git pull --rebase` 指定做法，也可以先用 `git config pull.rebase false`（或 `true`）設定預設值。
+`git pull` 會先抓取遠端進度，再依設定用 merge 或 rebase 整合到目前分支。可以把它想成先下載雲端存檔，再和本機進度整合。如果本機和遠端都有新的 commit，又沒有設定整合方式，依 Git 版本和設定，可能會拒絕整合，例如顯示「Need to specify how to reconcile divergent branches」。這時可以用 `git pull --no-rebase`（merge）或 `git pull --rebase` 指定做法，也可以先用 `git config pull.rebase false`（或 `true`）設定預設值。
 
 ## GitHub — 雲端存檔空間
 
@@ -224,7 +224,7 @@ Git 是在你自己的電腦上運作的。但如果你想要：
 - 跟其他人一起寫程式
 - 有個備份避免電腦壞掉資料遺失
 
-你就需要一個「雲端空間」來存放你的程式碼。GitHub 就是最受歡迎的選擇之一（其他還有 GitLab、Bitbucket 等）。
+可以把儲存庫放到另一台電腦或自架的伺服器，也可以用代管服務。GitHub 就是最受歡迎的選擇之一（其他還有 GitLab、Bitbucket 等）。
 
 我自己每天的工作流程就是：在本機用 Git 存檔 → `git push` 上傳到 GitHub → 同事 `git pull` 下載最新的程式碼 → 繼續開發。就像大家在玩同一個多人連線遊戲，共用同一份存檔。
 

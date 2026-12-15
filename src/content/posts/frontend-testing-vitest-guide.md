@@ -2,15 +2,13 @@
 title: 前端測試實戰 — 為什麼你需要寫測試？（以 Vitest 為例）
 description: 從改 A 壞 B 的維護經驗，談我為什麼開始寫測試，再用 Vitest 測試金額格式與 Vue 計數器，說明環境設定和檢查範圍。
 date: 2025-09-20
-updated: 2026-11-13
+updated: 2026-12-15
 category: tech-deep-dive
 ---
 
 以前在接案或是趕專案的時候，常常覺得「寫測試」是一件很奢侈的事。功能都寫不完了，哪有時間寫測試？
 
 但隨著經手的專案越來越大，維護的時間越來越長，我發現「不寫測試」付出的代價其實更高。每次改 A 壞 B，修 B 壞 C，光是為了確認一個小改動有沒有副作用，就得手動點完整個流程，心真的很累。
-
-以下整理我導入前端測試的心得，以及用 Vitest 測試工具函式和元件互動的方法。
 
 ## 為什麼要寫測試？
 
@@ -51,7 +49,7 @@ export default defineConfig({
 
 如果專案原本已在 `vite.config.ts` 設定 alias 或 plugins，獨立的 `vitest.config.ts` 不會自動把那些設定合併進來，要自行共用或用 `mergeConfig` 合併。可對照 [Vitest 環境設定](https://vitest.dev/guide/environment)與 [Vue Test Utils 安裝說明](https://test-utils.vuejs.org/installation/)。
 
-把下面的範例檔案建好後，執行 `npx vitest run` 跑一次；開發時用 `npx vitest` 進入 watch 模式。
+把下面的範例檔案建好後，執行 `npx vitest run` 跑一次；在本機互動式終端機用 `npx vitest` 通常會進入 watch 模式，在 CI 則預設只跑一次。
 
 ## 實戰：從單元測試開始
 
@@ -107,7 +105,7 @@ describe("formatCurrency", () => {
 
 ## 進階：元件測試
 
-前端的 UI 元件通常比較複雜，不只要像單元測試那樣測邏輯，還要測「互動」和「渲染」。
+工具函式可以直接比對回傳值。換成元件，我還想知道按鈕點下去之後，畫面有沒有跟著變。
 
 使用 `Vue Test Utils` 配合 Vitest，我們可以模擬使用者的操作。
 

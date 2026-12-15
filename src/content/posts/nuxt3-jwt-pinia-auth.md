@@ -2,11 +2,13 @@
 title: Nuxt 3 JWT 身份驗證實作筆記 — 搭配 Pinia 與 Cookie 管理登入狀態
 description: 實作筆記：如何在 Nuxt 3 專案中用 Pinia 搭配 Cookie 管理 JWT 登入狀態，並處理 SSR 時的登入狀態同步問題。
 date: 2025-03-05
-updated: 2026-11-13
+updated: 2026-12-15
 category: learning
 ---
 
-最近幾個專案都有會員系統的需求，也用了好幾次 JWT 驗證。以下整理我在 Nuxt 3 中的實作方式，以及處理登入狀態時要注意的細節。
+最近幾個專案都做了會員系統。在 Nuxt 3 裡，按下登入拿到 JWT 之後，還有個問題。使用者直接重新整理會員頁，這次先跑的是伺服器端的程式，它要去哪裡拿 token？
+
+這份範例會用前端程式讀取 token，再放進 `Authorization`。所以這顆 Cookie 沒設 `HttpOnly`，一旦發生 XSS，token 就可能被讀走。如果要用 `HttpOnly`，得連同後端驗證或轉送請求的方式一起改。
 
 範例以 Nuxt 3、已啟用 `@pinia/nuxt` 的專案為前提，fetch hook 以 ofetch 1.4 以上的 `Headers` 行為為準。`User` 與 `LoginCredentials` 是專案自己的型別，登入 API 的回傳格式假設為 `{ token, userData }`，實作時要依後端規格調整。Cookie 設了 `secure: true`，本機驗證也應使用 HTTPS 或確認開發環境的 cookie 設定。
 
@@ -193,13 +195,13 @@ export default defineNuxtPlugin(async () => {
 });
 ```
 
-初始化範例為了簡化，把取得使用者資料時的所有錯誤都當成登出。正式使用時，要區分認證失效、網路中斷和伺服器暫時故障，避免只是 API 暫時連不上，就清掉仍有效的登入狀態。
+這支 plugin 在伺服器和瀏覽器都會跑，第一次開頁面時，兩邊可能各查一次會員資料。如果把 token 放進 Pinia 的 state，也得留意它可能跟著 SSR 資料送到瀏覽器。會員頁別讓不同使用者共用同一份 HTML 快取。初始化範例為了簡化，把取得使用者資料時的所有錯誤都當成登出。正式使用時，要區分認證失效、網路中斷和伺服器暫時故障，避免只是 API 暫時連不上，就清掉仍有效的登入狀態。
 
 ## 實務經驗
 
 做過幾個專案後，整理出幾點經驗：
 
-1. **Token 不要存敏感資訊**：JWT 的 payload 只是 base64 編碼，不是加密，任何人都能解開來看
+1. **Token 不要存敏感資訊**：這裡用的 JWT 只有簽章，payload 用 Base64url 編碼。拿到 token 的人不用金鑰就能讀到內容
 
 2. **useCookie 存 token 一樣有 XSS 風險**：範例裡的 `auth_token` cookie 沒有設定 `httpOnly`，因為前端還要用 `authStore.token` 組出 `Authorization` header，架構上本來就無法設成 httpOnly。也就是說網站一旦被注入惡意 script，這顆 cookie 照樣能被讀走，風險其實跟存在 localStorage 差不多，只是 SSR 或重新整理頁面時不用等 client 端恢復，這點比較方便。如果前後端在同一個網域，更安全的做法是讓後端直接發 httpOnly Cookie，前端不主動讀 token，改由 Server 端轉發 API 請求
 

@@ -9,22 +9,23 @@ Astro + Tailwind CSS 靜態部落格，部署於 Cloudflare Pages。以 Markdown
 使用 [`.node-version`](.node-version) 指定的 Node.js 26 與 npm。
 
 ```bash
-npm ci
+npm ci --ignore-scripts
 npm run dev
 ```
 
 開發網址為 `http://localhost:4321`。
 
-| 指令                        | 用途                               |
-| --------------------------- | ---------------------------------- |
-| `npm run build`             | 建置靜態網站至 `dist/`             |
-| `npm run preview`           | 預覽建置結果                       |
-| `npm run check`             | 檢查 Astro 型別與 JavaScript JSDoc |
-| `npm run format:check`      | 檢查格式                           |
-| `npm run format`            | 格式化檔案                         |
-| `npm run test:dependencies` | 執行小型依賴安全回歸測試           |
+| 指令                        | 用途                                     |
+| --------------------------- | ---------------------------------------- |
+| `npm run build`             | 建置靜態網站至 `dist/`                   |
+| `npm run preview`           | 預覽建置結果                             |
+| `npm run check`             | 檢查 Astro 型別與 JavaScript JSDoc       |
+| `npm run format:check`      | 檢查格式                                 |
+| `npm run format`            | 格式化檔案                               |
+| `npm run test:dependencies` | 執行小型依賴安全回歸測試                 |
+| `npm run test:site`         | 建置後檢查站內連結、錨點、RSS 與 Sitemap |
 
-CI 執行 `npm ci`、格式與型別檢查、依賴測試、建置及 `npm audit`。安全修補 overrides 與依賴測試一起維護。TypeScript 維持 6.x，待 `@astrojs/check` 的 peer dependency 支援 7.x 後再升級。
+CI 使用 `npm ci --ignore-scripts` 安裝套件，接著檢查格式與型別、跑依賴測試、建置網站、核對輸出並執行 `npm audit`。目前用 overrides 將 css-what 固定在 8.1.0。等上游套件支援修補版本後，移除這項設定並重跑測試。TypeScript 維持 6.x，待 `@astrojs/check` 的 peer dependency 支援 7.x 後再升級。
 
 ## 新增文章
 
