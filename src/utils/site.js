@@ -7,7 +7,7 @@ export const site = {
   githubUrl: "https://github.com/happyloa",
   cakeUrl: "https://www.cake.me/aaron-yumin",
   portfolioUrl: "https://www.worksbyaaron.com/",
-  defaultOgImage: "/og-default.png?v=f88b7a1cd5",
+  defaultOgImage: "/og/journal.png",
 };
 
 /**

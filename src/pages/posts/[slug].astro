@@ -1,4 +1,5 @@
 ---
+import { cardId } from "../../utils/card";
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
@@ -35,7 +36,7 @@ const categoryURL = new URL(`/categories/${post.data.category}/`, Astro.site);
 
 const description = toPlainTextExcerpt(getPostDescription(post));
 const canonicalURL = new URL(`/posts/${post.id}/`, Astro.site);
-const ogImage = post.data.cover?.src ?? site.defaultOgImage;
+const ogImage = post.data.cover?.src ?? `/og/${cardId(post)}.png`;
 const ogImageURL = new URL(ogImage, Astro.site);
 
 // 結構化資料：讓搜尋引擎與社群將文章辨識為 Article 而非一般網頁。
@@ -48,7 +49,12 @@ const blogPostingSchema = {
   datePublished: isoDate,
   dateModified: isoUpdated,
   inLanguage: "zh-Hant-TW",
-  author: { "@id": new URL("/#person", Astro.site).href },
+  author: {
+    "@type": "Person",
+    name: site.author,
+    url: site.portfolioUrl,
+    "@id": new URL("/#person", Astro.site).href,
+  },
   publisher: { "@id": new URL("/#person", Astro.site).href },
   image: ogImageURL.href,
   mainEntityOfPage: canonicalURL.href,
@@ -88,6 +94,8 @@ const breadcrumbSchema = {
 <BaseLayout
   title={`${post.data.title}｜${site.title}`}
   description={description}
+  canonicalURL={canonicalURL}
+  imageAlt={post.data.title}
   image={ogImage}
   imageWidth={post.data.cover?.width ?? 1200}
   imageHeight={post.data.cover?.height ?? 630}

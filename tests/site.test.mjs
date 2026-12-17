@@ -119,3 +119,45 @@ test("Client JavaScript stays within the 500 kB chunk budget", () => {
     }
   }
 });
+
+test("分享網址、圖片尺寸和文章結構化資料與頁面一致", () => {
+  const generated = new Set();
+  for (const [path, page] of pages) {
+    /** @param {string} key */
+    const meta = (key) =>
+      page
+        .querySelector('meta[property="' + key + '"],meta[name="' + key + '"]')
+        ?.getAttribute("content");
+    const canonical = page
+      .querySelector('link[rel="canonical"]')
+      ?.getAttribute("href");
+    assert.equal(meta("og:url"), canonical, path);
+    assert.equal(meta("twitter:url"), canonical, path);
+    const image = new URL(meta("og:image") ?? "");
+    assert.equal(image.origin, origin, path);
+    assert.equal(meta("twitter:image"), image.href, path);
+    assert.ok(meta("og:image:alt"), path);
+    assert.equal(meta("twitter:image:alt"), meta("og:image:alt"), path);
+    assert.ok(files.has(decodeURIComponent(image.pathname)), path);
+    if (image.pathname.startsWith("/og/")) {
+      const png = readFileSync("dist" + image.pathname);
+      assert.equal(png.readUInt32BE(16), 1200, path);
+      assert.equal(png.readUInt32BE(20), 630, path);
+      assert.equal(meta("og:image:width"), "1200", path);
+      assert.equal(meta("og:image:height"), "630", path);
+      if (meta("og:type") === "article") {
+        assert.notEqual(image.pathname, "/og/journal.png", path);
+        assert.ok(!generated.has(image.href), path);
+        generated.add(image.href);
+      }
+    }
+    if (meta("og:type") === "article") {
+      const post = page
+        .querySelectorAll('script[type="application/ld+json"]')
+        .map((el) => JSON.parse(el.innerHTML))
+        .find((data) => data["@type"] === "BlogPosting");
+      assert.equal(post.image, image.href, path);
+      assert.equal(post.mainEntityOfPage, canonical, path);
+    }
+  }
+});
