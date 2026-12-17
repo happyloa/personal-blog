@@ -9,11 +9,12 @@ interface Props {
   post: CollectionEntry<"posts">;
   headingLevel?: "h2" | "h3";
   index?: number;
+  hidden?: boolean;
 }
 
 // 卡片標題的層級由呼叫端決定：首頁的卡片位於「最新文章」h2 之下，要傳入 h3；
 // 文章列表與分類頁的卡片直接接在 h1 之下，使用預設的 h2。
-const { post, headingLevel = "h2", index } = Astro.props;
+const { post, headingLevel = "h2", index, hidden = false } = Astro.props;
 const Heading = headingLevel;
 const formattedDate = formatDate(post.data.date);
 const isoDate = toISODate(post.data.date);
@@ -21,7 +22,12 @@ const summary = toPlainTextExcerpt(getPostDescription(post));
 const category = getCategoryBySlug(post.data.category);
 ---
 
-<article class="post-row" data-post-id={post.id}>
+<article
+  hidden={hidden}
+  data-category={post.data.category}
+  class="post-row"
+  data-post-id={post.id}
+>
   <div class="post-meta">
     {index !== undefined && (
       <span class="post-number" aria-hidden="true">

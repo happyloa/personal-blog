@@ -8,6 +8,12 @@ import { getPublishedPostsSorted } from "../utils/posts";
 import { site } from "../utils/site";
 
 const posts = await getPublishedPostsSorted();
+const seen = new Map<string, number>();
+const latest = posts.filter(({ data: { category } }) => {
+  const count = seen.get(category) ?? 0;
+  seen.set(category, count + 1);
+  return count < 6;
+});
 const categoryCounts = getCategoryCounts(posts);
 // 首頁只列出真的有文章的分類，避免新增分類後、還沒寫文章前就出現「◯◯ · 0 篇」的空卡片。
 const visibleCategories = categories.filter(
@@ -17,9 +23,14 @@ const visibleCategories = categories.filter(
 
 <BaseLayout title={site.title} description={site.description}>
   <div class="home-sections">
-    <EditorialHero />
+    <EditorialHero
+      featured={
+        posts.find((post) => post.id === "api-design-products-orders") ??
+        posts[0]
+      }
+    />
 
-    <section aria-labelledby="latest-heading">
+    <section id="latest" aria-labelledby="latest-heading">
       <div class="section-heading">
         <div>
           <p class="eyebrow" lang="en">
@@ -29,13 +40,40 @@ const visibleCategories = categories.filter(
             最新文章<span class="text-primary">.</span>
           </h2>
         </div>
-        <a href="/posts/" class="text-link">
-          所有文章（{posts.length}）<span aria-hidden="true">→</span>
+        <a href="/posts/" class="text-link" id="archive-link">
+          <span>所有文章（{posts.length}）</span>
+          <span aria-hidden="true">→</span>
         </a>
       </div>
+      <div class="filters" role="group" aria-label="篩選最新文章" hidden>
+        <button
+          type="button"
+          aria-pressed="true"
+          data-filter=""
+          data-count={posts.length}
+        >
+          全部
+        </button>
+        {visibleCategories.map((c) => (
+          <button
+            type="button"
+            aria-pressed="false"
+            data-filter={c.slug}
+            data-count={categoryCounts.get(c.slug)}
+          >
+            {c.name}
+          </button>
+        ))}
+      </div>
+      <p class="sr-only" role="status"></p>
       <div class="post-list">
-        {posts.slice(0, 6).map((post, index) => (
-          <PostCard post={post} headingLevel="h3" index={index + 1} />
+        {latest.map((post, index) => (
+          <PostCard
+            hidden={index >= 6}
+            post={post}
+            headingLevel="h3"
+            index={index + 1}
+          />
         ))}
       </div>
     </section>
@@ -66,3 +104,31 @@ const visibleCategories = categories.filter(
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  const filters = document.querySelector<HTMLElement>(".filters")!;
+  const buttons = filters.querySelectorAll("button");
+  const archive = document.querySelector<HTMLAnchorElement>("#archive-link")!;
+  const rows = document.querySelectorAll<HTMLElement>("#latest .post-row");
+  filters.hidden = false;
+  for (const button of buttons)
+    button.addEventListener("click", () => {
+      const slug = button.dataset.filter;
+      let count = 0;
+      for (const item of buttons)
+        item.setAttribute("aria-pressed", String(button === item));
+      for (const row of rows) {
+        row.hidden = count >= 6 || (!!slug && row.dataset.category !== slug);
+        if (!row.hidden)
+          row.querySelector(".post-number")!.textContent = String(
+            ++count,
+          ).padStart(2, "0");
+      }
+      const label = slug ? button.textContent : "所有文章";
+      archive.href = slug ? "/categories/" + slug + "/" : "/posts/";
+      archive.querySelector("span")!.textContent =
+        label + "（" + button.dataset.count + "）";
+      document.querySelector("#latest [role=status]")!.textContent =
+        label + "，顯示最新 " + count + " 篇";
+    });
+</script>

@@ -1,45 +1,48 @@
 ---
-import { site } from "../utils/site";
+import type { CollectionEntry } from "astro:content";
+import { calculateReadingTime } from "../utils/posts";
+import { getCategoryBySlug } from "../utils/categories";
+interface Props {
+  featured?: CollectionEntry<"posts">;
+}
+const { featured } = Astro.props;
 ---
 
 <section class="editorial-hero" aria-labelledby="journal-heading">
   <div>
     <p class="eyebrow hero-eyebrow" lang="en">
-      AARON'S JOURNAL / DESIGN × ENGINEERING
+      Aaron's Journal / 開發筆記
     </p>
     <h1 id="journal-heading">
-      設計的眼光，
+      設計的眼光
       <br />
-      工程的思維<span class="text-primary">。</span>
+      <span>
+        工程的思維<span class="text-primary">.</span>
+      </span>
     </h1>
-    <p class="hero-description">
-      記錄前後端開發、網站效能、系統設計與實作後的思考。
-    </p>
-    <div class="hero-actions">
-      <a class="button-primary" href="/posts/">
-        閱讀文章 <span aria-hidden="true">↗</span>
-      </a>
-      <a
-        class="text-link"
-        href={site.portfolioUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        查看作品集 <span aria-hidden="true">↗</span>
-        <span class="sr-only">（另開新分頁）</span>
-      </a>
-    </div>
+    <p class="hero-description">記錄開發時碰到的問題和解法。</p>
   </div>
-  <div class="hero-mark" aria-hidden="true">
-    <span class="mark-index">A / 01</span>
-    <span class="mark-word">
-      DESIGN<span class="mark-slash">/</span>CODE
-      <span class="text-primary">.</span>
-    </span>
-    <span class="mark-caption">
-      THINK IT THROUGH.
-      <br />
-      BUILD IT WELL.
-    </span>
-  </div>
+  {featured && (
+    <article class="feature">
+      <div class="feature-meta">
+        <span class="eyebrow" lang="en">
+          ✳ FEATURED
+        </span>{" "}
+        精選文章
+      </div>
+      <h2>
+        <a href={"/posts/" + featured.id + "/"}>
+          {featured.data.title.split(/(?<=，)/u).map((phrase) => (
+            <span>{phrase}</span>
+          ))}
+        </a>
+      </h2>
+      <p>{featured.data.description}</p>
+      <div class="feature-end">
+        {getCategoryBySlug(featured.data.category)?.name}　/　約{" "}
+        {calculateReadingTime(featured.body ?? "")} 分鐘閱讀
+        <span aria-hidden="true">↗</span>
+      </div>
+    </article>
+  )}
 </section>
