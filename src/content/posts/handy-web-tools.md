@@ -7,7 +7,7 @@ category: web-basics
 
 收到一個沒看過的網址，想知道是誰註冊的；網站打不開，想確認是自己的網路有問題，還是對方掛了。這類問題大多有現成的工具可以查，開瀏覽器就能用。
 
-這篇依照「想知道什麼」來分類。大部分工具免費就能查到基本結果，有些進階功能需要註冊或付費。
+這篇依照「想知道什麼」來分類。工具網站常常說關就關，所以我優先挑營運多年，或由官方、大型機構維護的服務。大部分免費就能查到基本結果，有些進階功能需要註冊或付費。
 
 ## 先看速查表
 
@@ -15,7 +15,7 @@ category: web-basics
 
 | 我想知道                         | 可以用                                                                                                            |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 網域是誰註冊的、什麼時候到期     | [ICANN Lookup](https://lookup.icann.org/)、[TWNIC Whois](https://whois.twnic.tw/)                                 |
+| 網域是誰註冊的、什麼時候到期     | [ICANN Lookup](https://lookup.icann.org/)、[TWNIC](https://www.twnic.tw/)                                         |
 | 網域指向哪個 IP                  | `nslookup`、[Google Dig](https://toolbox.googleapps.com/apps/dig/)                                                |
 | IP 屬於哪家業者                  | [IPinfo](https://ipinfo.io/)                                                                                      |
 | 網站是真的掛了，還是只有我連不上 | [Check-Host](https://check-host.net/)                                                                             |
@@ -38,7 +38,7 @@ category: web-basics
 - **名稱伺服器（Name Server）**：DNS 交給誰管理
 - **註冊人（Registrant）**：登記的個人或組織
 
-`.com`、`.org` 這類通用網域可以用 [ICANN Lookup](https://lookup.icann.org/) 查，`.tw` 則可以用 [TWNIC 的 Whois 查詢](https://whois.twnic.tw/)。
+`.com`、`.org` 這類通用網域可以用 [ICANN Lookup](https://lookup.icann.org/) 查，`.tw` 則可以在管理機構 [TWNIC 的首頁](https://www.twnic.tw/)查：輸入名稱、選好 `.com.tw` 這類後綴，送出後點「查看完整註冊資料」。
 
 不過，查了不一定看得到名字。歐盟 GDPR 上路後，[公開的註冊資料大幅減少](https://www.icann.org/resources/pages/icann-eu-gdpr-2022-12-22-en)，註冊人欄位常常只剩「Redacted for Privacy」。我用 `pchome.com.tw` 試查，看得到公司名稱和註冊日期，聯絡人姓名、電話和地址則都被遮蔽。
 
@@ -50,11 +50,13 @@ category: web-basics
 
 WHOIS 是很早期的協定，回傳的是沒有統一格式的純文字。[ICANN 從 2025 年 1 月 28 日起](https://icann.org/en/announcements/details/icann-update-launching-rdap-sunsetting-whois-27-01-2025-en)，改以 RDAP（Registration Data Access Protocol）作為通用頂級網域註冊資料的正式來源。大家口頭上還是習慣說「查 WHOIS」，但 ICANN Lookup 背後查的已經是 RDAP。
 
-RDAP 回傳 JSON，寫程式處理很方便。[RDAP.org](https://about.rdap.org/) 會把查詢轉到負責的伺服器，在終端機就能試：
+RDAP 回傳 JSON，寫程式處理很方便。`.com` 由 Verisign 管理，可以在終端機直接問它的 RDAP 伺服器：
 
 ```bash
-curl -L https://rdap.org/domain/github.com
+curl https://rdap.verisign.com/com/v1/domain/github.com
 ```
+
+回傳內容會有註冊商、註冊日、到期日和名稱伺服器。其他頂級網域由不同機構管理，伺服器網址也不一樣，不想自己找的話，用 ICANN Lookup 就好。
 
 如果用的是 Windows 內建的 PowerShell 5.1，請把 `curl` 改成 `curl.exe`，因為前者在那裡是另一個指令的別名。
 
@@ -91,7 +93,7 @@ nslookup -type=txt github.com
 
 有些網站會擋掉檢測節點，因此結果只是線索，不能單靠它斷定網站掛了。
 
-如果是整體網速慢，可以用 [Cloudflare Speed Test](https://speed.cloudflare.com/) 或 [Fast.com](https://fast.com/) 測。前者除了下載和上傳速度，也會列出延遲與抖動，視訊會議斷斷續續時可以參考。
+如果是整體網速慢，可以用 Netflix 提供的 [Fast.com](https://fast.com/) 測，打開網頁就會開始。展開詳細資訊後，還能看到上傳速度與延遲，視訊會議斷斷續續時可以參考。
 
 ## 收到可疑連結時
 
@@ -125,7 +127,6 @@ nslookup -type=txt github.com
 
 - **[SSL Labs](https://www.ssllabs.com/ssltest/)**：檢查憑證、支援的 TLS 版本和加密套件，最後給一個等級。不想讓網域出現在首頁的近期清單，記得勾選「Do not show the results on the boards」。
 - **[HTTP Observatory](https://developer.mozilla.org/en-US/observatory)**：MDN 提供的檢測，會看 CSP、HSTS、Referrer-Policy 等 HTTP 安全標頭。任何人都能掃描任何網域，而且掃描紀錄是公開的。
-- **[crt.sh](https://crt.sh/)**：搜尋公開的憑證透明度（Certificate Transparency）紀錄，看某個網域簽發過哪些憑證。它很適合用來找出忘記關掉的測試子網域，也提醒我們：子網域名稱不是祕密。這個網站偶爾會忙線或逾時，查不到時晚點再試。
 
 HTTPS 的原理可以看 [HTTPS 與 TLS](/posts/https-tls-explained/)。分數高只代表檢查到的項目設定得不錯，不代表網站沒有其他漏洞。
 
@@ -141,7 +142,7 @@ HTTPS 的原理可以看 [HTTPS 與 TLS](/posts/https-tls-explained/)。分數�
 
 ## 看看別人的網站
 
-**[Wayback Machine](https://web.archive.org/)** 保存了大量網頁的歷史版本，可以看網站改版前的樣子，或找回已經消失的文章。它也能手動存下目前的頁面，引用網路資料時很實用。
+**[Wayback Machine](https://web.archive.org/)** 保存了大量網頁的歷史版本，可以看網站改版前的樣子，或找回已經消失的文章。它也能手動存下目前的頁面，引用網路資料時很實用。哪天這篇的某個連結失效了，也可以把網址貼進去找舊版。
 
 **[Wappalyzer](https://www.wappalyzer.com/)** 和 **[BuiltWith](https://builtwith.com/)** 會推測網站用了哪些框架、CMS 和分析工具。判斷依據是頁面上的公開特徵，所以可能漏掉或認錯，後端用了什麼通常也看不完整。
 
@@ -152,8 +153,7 @@ HTTPS 的原理可以看 [HTTPS 與 TLS](/posts/https-tls-explained/)。分數�
 - **[crontab.guru](https://crontab.guru/)**：把 `0 9 * * 1-5` 這種排程語法翻成看得懂的句子
 - **[CyberChef](https://gchq.github.io/CyberChef/)**：把 Base64、URL 編碼、雜湊、時間戳記等轉換串在一起處理
 - **[webhook.site](https://webhook.site/)**：產生一個臨時網址，讓你看 Webhook 實際送來什麼內容
-- **[Squoosh](https://squoosh.app/)**：壓縮圖片並即時比較畫質，[圖片在瀏覽器本機處理](https://github.com/GoogleChromeLabs/squoosh)，不會上傳到伺服器
-- **[Excalidraw](https://excalidraw.com/)**：手繪風格的白板，畫流程圖或架構草圖很快
+- **[TinyPNG](https://tinypng.com/)**：壓縮 PNG、JPEG、WebP 等圖片。圖片會上傳到它的伺服器處理，不適合用在還沒公開的素材
 
 ## 貼上去之前，先想一下
 
