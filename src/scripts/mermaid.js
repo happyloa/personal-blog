@@ -1,20 +1,12 @@
-// mermaid 圖表類型 → 中文名稱。用來給容器一個有意義的 aria-label，
+// 站上支援的圖表類型 → 中文名稱。要支援新的類型，安裝對應的 @mermaid-js/diagram-* 套件，
+// 在 createMermaid() 註冊，再補上這裡的名稱。名稱用來給容器一個有意義的 aria-label，
 // 而不是不管畫什麼都朗讀成「流程圖」。
 /** @type {Record<string, string>} */
 const DIAGRAM_LABELS = {
   flowchart: "流程圖",
   graph: "流程圖",
   sequenceDiagram: "循序圖",
-  classDiagram: "類別圖",
-  stateDiagram: "狀態圖",
-  "stateDiagram-v2": "狀態圖",
   erDiagram: "實體關聯圖",
-  journey: "使用者旅程圖",
-  gantt: "甘特圖",
-  pie: "圓餅圖",
-  mindmap: "心智圖",
-  timeline: "時間軸",
-  gitGraph: "Git 線圖",
 };
 
 /** @param {string} source */
@@ -24,8 +16,7 @@ function labelFor(source) {
 }
 
 // 將 ```mermaid 圍欄產生的 <pre data-language="mermaid"> 轉成 mermaid 容器。
-// 直接用 Shiki 標好的屬性選取，不必比對內容開頭關鍵字，因此不會誤判一般程式碼範例，
-// 也自動支援 journey / mindmap / timeline 等所有圖表類型。
+// 直接用 Shiki 標好的屬性選取，不必比對內容開頭關鍵字，因此不會誤判一般程式碼範例。
 /** @param {HTMLPreElement} pre */
 function prepareMermaidBlock(pre) {
   const source = pre.textContent.trim();
@@ -58,46 +49,50 @@ function prepareMermaidBlock(pre) {
 }
 
 // 只在頁面確實有圖時才動態載入 mermaid，並只初始化一次。
-// mermaid 內部各圖表類型與 katex／cytoscape 都是動態 import，用不到的類型不會下載。
+// 各圖表類型也是動態 import，只下載頁面用到的類型。
 // 套件由 Vite 切成帶 hash 的獨立 chunk、從本站載入，CSP 才能維持 script-src 'self'。
-/** @type {Promise<import("mermaid").Mermaid> | undefined} */
+/** @type {Promise<import("@mermaid-js/mermaid-base").Mermaid> | undefined} */
 let mermaidReady;
 
 // 沿用內文解析後的字型堆疊。Astro Fonts 產生的字型名稱帶雜湊（例如 Inter-df3e…），
 // 寫死 "Inter" 對不到任何 @font-face，圖表文字會退回系統字型。
 const bodyFontFamily = () => getComputedStyle(document.body).fontFamily;
 
-function loadMermaid() {
-  mermaidReady ??= import("mermaid").then(({ default: mermaid }) => {
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: "base",
-      // 設在頂層：initialize() 會同步到 themeVariables，循序圖量測文字時也讀這個值。
-      fontFamily: bodyFontFamily(),
-      // 使用 Dagre，避免一般流程圖下載大型 ELK 排版程式。
-      layout: "dagre",
-      flowchart: {
-        theme: "base",
-        look: "classic",
-        // 保留文字大小；寬圖表由外層容器水平捲動。
-        useMaxWidth: false,
-      },
-      themeVariables: {
-        darkMode: true,
-        background: "#252620",
-        primaryColor: "#2d2e29",
-        primaryTextColor: "#eeeee5",
-        primaryBorderColor: "#ff8068",
-        lineColor: "#b0b1a5",
-        secondaryColor: "#252620",
-        tertiaryColor: "#181917",
-        secondaryTextColor: "#eeeee5",
-        tertiaryTextColor: "#eeeee5",
-        edgeLabelBackground: "#181917",
-      },
-    });
-    return mermaid;
+async function createMermaid() {
+  const { default: mermaid } = await import("@mermaid-js/mermaid-base");
+  await mermaid.registerPlugins([
+    {
+      id: "flowchart",
+      loader: () => import("@mermaid-js/diagram-flowchart"),
+    },
+    { id: "sequence", loader: () => import("@mermaid-js/diagram-sequence") },
+    { id: "er", loader: () => import("@mermaid-js/diagram-er") },
+  ]);
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: "base",
+    fontFamily: bodyFontFamily(),
+    // 保留文字大小；寬圖表由外層容器水平捲動。
+    flowchart: { useMaxWidth: false },
+    themeVariables: {
+      darkMode: true,
+      background: "#252620",
+      primaryColor: "#2d2e29",
+      primaryTextColor: "#eeeee5",
+      primaryBorderColor: "#ff8068",
+      lineColor: "#b0b1a5",
+      secondaryColor: "#252620",
+      tertiaryColor: "#181917",
+      secondaryTextColor: "#eeeee5",
+      tertiaryTextColor: "#eeeee5",
+      edgeLabelBackground: "#181917",
+    },
   });
+  return mermaid;
+}
+
+function loadMermaid() {
+  mermaidReady ??= createMermaid();
   return mermaidReady;
 }
 

@@ -15,17 +15,16 @@ npm run dev
 
 開發網址為 `http://localhost:4321`。
 
-| 指令                        | 用途                                     |
-| --------------------------- | ---------------------------------------- |
-| `npm run build`             | 建置靜態網站至 `dist/`                   |
-| `npm run preview`           | 預覽建置結果                             |
-| `npm run check`             | 檢查 Astro 型別與 JavaScript JSDoc       |
-| `npm run format:check`      | 檢查格式                                 |
-| `npm run format`            | 格式化檔案                               |
-| `npm run test:dependencies` | 執行小型依賴安全回歸測試                 |
-| `npm run test:site`         | 建置後檢查站內連結、錨點、RSS 與 Sitemap |
+| 指令                   | 用途                                     |
+| ---------------------- | ---------------------------------------- |
+| `npm run build`        | 建置靜態網站至 `dist/`                   |
+| `npm run preview`      | 預覽建置結果                             |
+| `npm run check`        | 檢查 Astro 型別與 JavaScript JSDoc       |
+| `npm run format:check` | 檢查格式                                 |
+| `npm run format`       | 格式化檔案                               |
+| `npm run test:site`    | 建置後檢查站內連結、錨點、RSS 與 Sitemap |
 
-CI 使用 `npm ci --ignore-scripts` 安裝套件，接著檢查格式與型別、跑依賴測試、建置網站、核對輸出並執行 `npm audit`。目前用 overrides 將 css-what 固定在 8.1.0。等上游套件支援修補版本後，移除這項設定並重跑測試。TypeScript 維持 6.x，待 `@astrojs/check` 的 peer dependency 支援 7.x 後再升級。
+CI 使用 `npm ci --ignore-scripts` 安裝套件，接著檢查格式與型別、建置網站、核對輸出並執行 `npm audit`。`package.json` 的 overrides 將 svgo 與 Typography 底下的 css-select、css-what、postcss-selector-parser 換成已修補漏洞的版本，等上游跟進後即可移除。TypeScript 維持 6.x，待 `@astrojs/check` 的 peer dependency 支援 7.x 後再升級。
 
 ## 新增文章
 
@@ -56,7 +55,7 @@ category: learning
 | `web-basics`     | 網頁基礎 |
 | `mindset`        | 心理     |
 
-正文從 `h2` 開始，目錄收錄 `h2`、`h3`。圖表使用 `mermaid` 程式碼圍欄；寬表格包在 `<div class="table-wrapper" tabindex="0" role="group" aria-label="<表格名稱>（可水平捲動）">` 中。
+正文從 `h2` 開始，目錄收錄 `h2`、`h3`。圖表使用 `mermaid` 程式碼圍欄，支援流程圖、循序圖與實體關聯圖，其他類型要先在 [`src/scripts/mermaid.js`](src/scripts/mermaid.js) 註冊；寬表格包在 `<div class="table-wrapper" tabindex="0" role="group" aria-label="<表格名稱>（可水平捲動）">` 中。
 
 文章內圖片放在 `public/images/posts/<slug>/`，使用 `/images/posts/<slug>/photo.webp` 引用，並填寫 `width`、`height` 與適合的載入屬性。
 

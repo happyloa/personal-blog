@@ -63,52 +63,13 @@ export default defineConfig({
     },
   ],
   vite: {
-    plugins: [
-      tailwindvite(),
-      {
-        name: "blog-mermaid-diagrams",
-        apply: "build",
-        enforce: "pre",
-        resolveId(source, importer) {
-          if (!importer?.includes("/mermaid/dist/")) return;
-          const diagram = source.match(
-            /^\.\/chunks\/mermaid\.core\/(.+)-\w+\.mjs$/,
-          )?.[1];
-          if (
-            (diagram &&
-              diagram !== "chunk" &&
-              !["flowDiagram", "sequenceDiagram", "erDiagram"].includes(
-                diagram,
-              )) ||
-            /^\.\/(?:elk|cose-bilkent|grid|swimlanes)-\w+\.mjs$/.test(source)
-          ) {
-            return "\0blog:unused-mermaid";
-          }
-        },
-        load(id) {
-          if (id === "\0blog:unused-mermaid")
-            return 'throw new Error("Unsupported Mermaid module");';
-        },
-      },
-    ],
+    plugins: [tailwindvite()],
     // 關閉小型腳本自動內嵌：Astro 預設會把體積小於 assetsInlineLimit 的 <script> chunk
     // 直接內嵌進 HTML（例如 TableOfContents 的 toc.js），這類 inline script 沒有 nonce/hash
     // 會被 public/_headers 的 CSP script-src 擋下。設為 0 讓所有腳本一律輸出成外部檔案，
     // 才能在不放寬 CSP、不必手動維護 hash 的情況下正常執行。
     build: {
       assetsInlineLimit: 0,
-      rolldownOptions: {
-        output: {
-          codeSplitting: {
-            groups: [
-              {
-                name: "diagram-vendor",
-                test: /node_modules[\\/](?:d3-[^/\\]+|lodash-es|dompurify|marked|stylis|dayjs|khroma|roughjs|js-yaml)[\\/]/,
-              },
-            ],
-          },
-        },
-      },
     },
   },
   build: {

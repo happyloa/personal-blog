@@ -94,19 +94,13 @@ test("Sitemap 排除 noindex，文章日期與 RSS 清單符合頁面", () => {
   assert.deepEqual(links.sort(), articles.sort());
 });
 
-test("Mermaid diagrams use bundled renderers and the Dagre layout", () => {
+test("Mermaid 圖表只使用已註冊的類型", () => {
   for (const [path, page] of pages) {
     for (const pre of page.querySelectorAll('pre[data-language="mermaid"]')) {
-      const source = parse(pre.innerHTML).text.trim();
       assert.match(
-        source,
+        parse(pre.innerHTML).text.trim(),
         /^(?:flowchart|graph|sequenceDiagram|erDiagram)\b/,
-        path + ": check blog-mermaid-diagrams in astro.config.mjs",
-      );
-      assert.doesNotMatch(
-        source,
-        /\blayout\s*:\s*(?:elk|cose-bilkent|grid|swimlanes)\b/i,
-        path,
+        path + "：請先在 src/scripts/mermaid.js 註冊這種圖表",
       );
     }
   }
