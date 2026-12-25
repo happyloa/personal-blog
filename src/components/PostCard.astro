@@ -22,12 +22,7 @@ const summary = toPlainTextExcerpt(getPostDescription(post));
 const category = getCategoryBySlug(post.data.category);
 ---
 
-<article
-  hidden={hidden}
-  data-category={post.data.category}
-  class="post-row"
-  data-post-id={post.id}
->
+<article hidden={hidden} data-category={post.data.category} class="post-row">
   <div class="post-meta">
     {index !== undefined && (
       <span class="post-number" aria-hidden="true">

@@ -25,7 +25,6 @@
   --color-muted: #b0b1a5;
   --color-primary: #ff8068;
   --color-primary-muted: #ff9c89;
-  --color-signal: #ed533b;
   /* 程式碼區塊底色，刻意介於 base 與 surface 之間，比兩者都更沉一點。 */
   --color-code-surface: #151612;
 
@@ -103,10 +102,6 @@
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 4px;
-  }
-
-  [id] {
-    scroll-margin-top: 6rem;
   }
 
   * {
@@ -593,8 +588,7 @@
     letter-spacing: 0.09em;
   }
   .primary-nav,
-  .footer-links,
-  .hero-actions {
+  .footer-links {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -779,10 +773,6 @@
   .post-row[hidden] {
     display: none;
   }
-  .hero-actions {
-    margin-top: 32px;
-    gap: 24px;
-  }
   .button-primary,
   .text-link {
     min-height: 48px;
@@ -860,10 +850,6 @@
   }
 
   @media (max-width: 767px) {
-    .header-inner {
-      min-height: 72px;
-      gap: 12px;
-    }
     .wordmark-label {
       display: none;
     }
@@ -1109,12 +1095,18 @@
   font-weight: 400;
 }
 
+/* 程式碼與圖表在淺色模式仍是深底，選取文字的顏色不能跟著主題變深。 */
+.prose pre ::selection,
+.mermaid ::selection {
+  color: #eeeee5;
+}
+
 .prose blockquote {
   @apply rounded-r-lg border-l-primary bg-surface px-5 py-2 not-italic;
 }
 
 .prose > details {
-  @apply my-8 overflow-hidden rounded-xl border border-border-soft bg-surface text-base transition-colors;
+  @apply my-8 overflow-hidden rounded-xl border border-border-soft bg-surface transition-colors;
 }
 
 .prose > details > summary {
@@ -1228,19 +1220,4 @@ figure img {
     animation: none !important;
     transition: none !important;
   }
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: var(--color-border-soft);
-  border: 3px solid var(--color-base);
-  border-radius: 999px;
 }

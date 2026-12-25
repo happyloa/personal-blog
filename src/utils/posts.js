@@ -21,22 +21,16 @@ export function archivePageURL(page) {
 }
 
 /**
- * 把已發布且排序好的文章切成分頁，並檢查文章網址是否與分頁網址衝突。
+ * 把已發布且排序好的文章切成分頁。
  * @param {Post[]} posts
  * @returns {Post[][]}
  */
 export function paginatePosts(posts) {
-  const pages = Array.from(
+  return Array.from(
     { length: Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE)) },
     (_, index) =>
       posts.slice(index * POSTS_PER_PAGE, (index + 1) * POSTS_PER_PAGE),
   );
-  const reserved = new Set(pages.map((_, index) => archivePageURL(index + 1)));
-  for (const post of posts) {
-    if (reserved.has(`/posts/${post.id}/`))
-      throw new Error(`Archive route conflicts with article: ${post.id}`);
-  }
-  return pages;
 }
 
 /**
