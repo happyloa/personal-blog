@@ -107,7 +107,7 @@ nslookup -type=txt github.com
 
 [urlscan.io](https://urlscan.io/) 會替你開啟網址，再給你頁面截圖、轉址過程，以及網頁連到哪些網域。想知道短網址背後是什麼，又不想自己點開時很好用。
 
-送出前要注意公開範圍。公開（Public）的掃描結果所有人都看得到，網址裡如果含有個人資訊或重設密碼的 token，[官方建議](https://urlscan.io/blog/2022/07/27/scan-visibility-best-practices/)改用 Unlisted 或 Private。更保險的做法是，這類網址根本不要送出去。
+送出前要注意公開範圍。公開（Public）的掃描結果所有人都看得到，網址裡如果含有個人資訊或重設密碼的 token，[官方建議](https://urlscan.io/blog/2022/07/27/scan-visibility-best-practices/)改用 Unlisted 或 Private，不過 Unlisted 的結果，urlscan Pro 的客戶還是看得到。更保險的做法是，這類網址根本不要送出去。
 
 ### 165 全民防騙網
 

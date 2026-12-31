@@ -87,7 +87,7 @@ User Flow 是用來描述使用者在網站上的操作路徑。在 Figma 裡面
 Hover、Click 會發生什麼事，用註解標註：
 
 - 這個按鈕點下去會跳到哪裡
-- 表單送出後的反饋是什麼
+- 表單送出後的回饋是什麼
 - 動畫效果的細節
 
 ## 從 Figma 落地到 Vue + TypeScript + Tailwind

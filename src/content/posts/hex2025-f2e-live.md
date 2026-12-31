@@ -2,7 +2,7 @@
 title: 用 Nuxt 練熟切版與互動：六角學院網頁切版直播班三個作業心得
 description: 已有正式專案經驗後，我用 Nuxt 3／4 與 Tailwind 完成電商、職涯媒合和旅遊網站作業，練習版面、表單與示範用的狀態管理。
 date: 2025-09-21
-updated: 2026-12-15
+updated: 2026-12-31
 category: project
 ---
 
@@ -116,7 +116,7 @@ category: project
 - **Composables**：抽離可重複使用的邏輯（如 `useAuth.ts`）
 - **Plugins**：實作客戶端外掛（如 `auth.client.ts`）
 - **Utils**：工具函式（如數字格式化）
-- **sessionStorage** + **URL 參數**：管理購物車狀態
+- **sessionStorage** + **URL 參數**：前者模擬登入狀態，後者切換購物車有無商品的畫面
 
 ### 把邏輯放在適合的位置
 
@@ -147,7 +147,7 @@ category: project
 1. **基礎套件**（這三個專案都用到）
    - Nuxt Google Fonts：引入 Google 字體
    - Nuxt Swiper：實作輪播效果
-2. **進階套件**（專案二、三）
+2. **進階套件**（專案二）
    - VeeValidate + Yup：表單驗證
    - Nuxt AOS：滾動動畫
 

@@ -36,7 +36,7 @@ flowchart LR
 
 這條流程讓 AI Agent 根據顧客的訊息選擇工具。我在 system prompt 裡說明各工具的用途，再接上查詢方案、分店地址與轉真人的處理。預期是問方案時查方案、問地址時查分店，無法回答時再交給真人，不必自己為每種問法寫一條 if-else。
 
-不過，這是流程的設計目標，不能只靠 prompt 就認定每次都能選對工具、取得資料或成功轉接。驗證時還要檢查工具回傳、查不到資料與節點失敗的情況，並安排失敗後的回覆或通知。[n8n 的真人備援範例](https://docs.n8n.io/advanced-ai/examples/human-fallback/)與[錯誤處理文件](https://docs.n8n.io/flow-logic/error-handling/)可以作為實作參考。
+不過，這是流程的設計目標，不能只靠 prompt 就認定每次都能選對工具、取得資料或成功轉接。驗證時還要檢查工具回傳、查不到資料與節點失敗的情況，並安排失敗後的回覆或通知。[n8n 的真人備援範例](https://docs.n8n.io/build/integrate-ai/ai-examples/set-a-human-fallback-for-ai-workflows)與[錯誤處理文件](https://docs.n8n.io/build/flow-logic/handle-errors-gracefully)可以作為實作參考。
 
 跟 Zapier、Make 比起來，n8n 的優勢在於：
 

@@ -28,7 +28,7 @@ category: web-basics
 
 </div>
 
-「Token」這個詞還會用在另一種東西上：客戶端不用解讀內容、由伺服器查驗的 opaque token。[Laravel Sanctum 的 API token](https://laravel.com/framework/docs/13.x/sanctum#how-it-works) 就是這種，資料表存的是 token 的 SHA-256 雜湊值，請求時放在 `Authorization` 標頭。它運作起來比較接近 Session ID，所以表格裡和 Session ID 放在同一列。這篇後面說的 Token，指的都是 JWT 這種自帶內容的。
+「Token」這個詞還會用在另一種東西上：客戶端不用解讀內容、由伺服器查驗的 opaque token。[Laravel Sanctum 的 API token](https://laravel.com/docs/13.x/sanctum#how-it-works) 就是這種，資料表存的是 token 的 SHA-256 雜湊值，請求時放在 `Authorization` 標頭。它運作起來比較接近 Session ID，所以表格裡和 Session ID 放在同一列。這篇後面說的 Token，指的都是 JWT 這種自帶內容的。
 
 下面依序看 Cookie、Session、Token，再回來談怎麼搭配。
 
@@ -162,7 +162,7 @@ token 由程式自己放進 `Authorization` 標頭時，別的網站沒辦法讓
 這題沒有固定答案，我會先看系統的樣子：
 
 - 伺服器直接產生頁面的網站，例如一般的 Laravel 專案：用框架內建的 Session 加 Cookie 就好，登出時要讓伺服器端的 Session 失效，權限變更多久生效則看後端怎麼查和快取，CSRF 防護框架也有。
-- 前後端分離、但前端和 API 在同一個網站底下：一樣可以用 `HttpOnly` Cookie。Laravel Sanctum 的 SPA 驗證就是這樣做的，[官方文件](https://laravel.com/framework/docs/13.x/sanctum#spa-authentication)說這個模式沿用 Laravel 內建的 Cookie Session，不用 API token 驗證身分，所以前端一樣要照文件處理 CSRF token。
+- 前後端分離、但前端和 API 在同一個網站底下：一樣可以用 `HttpOnly` Cookie。Laravel Sanctum 的 SPA 驗證就是這樣做的，[官方文件](https://laravel.com/docs/13.x/sanctum#spa-authentication)說這個模式沿用 Laravel 內建的 Cookie Session，不用 API token 驗證身分，所以前端一樣要照文件處理 CSRF token。
 - 手機 App 或給第三方呼叫的 API：沒有瀏覽器幫忙管 Cookie，通常發 token，放在 `Authorization` 標頭。
 - 多個服務要共用登入狀態：短效的 JWT 可以讓各服務自己驗證，不必都去查同一個 Session 儲存區，再另外安排換發和撤銷。
 

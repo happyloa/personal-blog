@@ -2,7 +2,7 @@
 title: HTTPS 與 TLS — 網際網路的加密通訊協定
 description: 從明文 HTTP 到 TLS 1.3 握手，認識金鑰交換、簽章與憑證驗證，也分清楚連線安全和網站可信是不同的事。
 date: 2026-02-14
-updated: 2026-12-15
+updated: 2026-12-31
 category: web-basics
 ---
 
@@ -47,7 +47,7 @@ sequenceDiagram
 
     Client->>Server: 1. Client Hello（我支援 TLS 1.3，這是我的亂數 + 金鑰交換參數 key_share）
     Server->>Client: 2. Server Hello（好，用 TLS 1.3，這是我的亂數和 key_share）
-    Note over Client, Server: 3. 雙方各自用「自己的臨時私鑰」+「對方的 key_share」算出同一個共同祕密，再推導出握手金鑰
+    Note over Client, Server: 3. 雙方各自用「自己的臨時私鑰」+「對方的 key_share」<br/>算出同一個共同祕密，再推導出握手金鑰
     Server->>Client: 4. 用握手金鑰加密送出：憑證、CertificateVerify、Finished
     Note over Client: 5. 解密後驗證憑證、簽章和 Finished
     Client->>Server: 6. Finished（同樣用握手金鑰加密）
@@ -71,7 +71,7 @@ sequenceDiagram
 
 現在有了 **Let's Encrypt** 這樣的免費 CA，取得憑證變得容易，也能自動化，這是 HTTPS 得以大幅普及的原因之一。
 
-握手的完整訊息順序和金鑰交換模式，可以對照 [TLS 1.3 規範 RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html)。上面的圖適合先理解分工，實作時仍要查完整規範。
+握手的完整訊息順序和金鑰交換模式，可以對照 [TLS 1.3 規範 RFC 9846](https://www.rfc-editor.org/rfc/rfc9846.html)（2026 年 7 月取代了 RFC 8446）。上面的圖適合先理解分工，實作時仍要查完整規範。
 
 ## 結語
 

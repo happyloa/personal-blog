@@ -233,7 +233,7 @@ Content-Type: text/html
 - **HTTP**：資料是「明文」傳送的，就像寄明信片，路上任何人都能看到內容
 - **HTTPS**：資料是「加密」傳送的，就像寄密封信件，只有你和收件人能看到
 
-現代網站幾乎都使用 HTTPS。瀏覽器以前常在網址列用 🔒 小鎖頭表示 HTTPS，近年幾個主要瀏覽器陸續拿掉了它：Chrome 117（2023 年 9 月）改用「調整」（滑桿）圖示，Safari 18.4（2025 年 3 月）不再對 HTTPS 連線顯示鎖頭，Firefox 149（2026 年 3 月）則把鎖頭和追蹤保護的盾牌合併成一個盾牌圖示。想看連線是否安全和憑證資訊，Chrome、Firefox 可以點網址列左側的圖示，Mac 上的 Safari 則可以從 Safari 選單打開「連線安全性詳細資訊」。
+現代網站幾乎都使用 HTTPS。瀏覽器以前常在網址列用 🔒 小鎖頭表示 HTTPS，近年幾個主要瀏覽器陸續拿掉了它：Chrome 117（2023 年 9 月）改用「調整」（滑桿）圖示，Safari 18.4（2025 年 3 月）不再對 HTTPS 連線顯示鎖頭，Firefox 149（2026 年 3 月）則把鎖頭和追蹤保護的盾牌合併成一個盾牌圖示。想看連線是否安全和憑證資訊，Chrome、Firefox 可以點網址列左側的圖示，Mac 上的 Safari 則可以從 Safari 選單打開「連線安全詳細資訊」。
 
 ## 把所有東西串在一起
 
@@ -264,5 +264,5 @@ Content-Type: text/html
 延伸閱讀：
 
 - [Submarine Cable Map — 全球海底電纜地圖](https://www.submarinecablemap.com/)
-- [How Does the Internet Work? — MDN](https://developer.mozilla.org/en-US/docs/Learn/Common_questions/Web_mechanics/How_does_the_Internet_work)
+- [How Does the Internet Work? — MDN](https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work)
 - [Cloudflare — 什麼是 HTTPS？](https://www.cloudflare.com/zh-tw/learning/ssl/what-is-https/)
