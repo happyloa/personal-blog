@@ -124,7 +124,7 @@ const visibleCategories = categories.filter(
             ++count,
           ).padStart(2, "0");
       }
-      const label = slug ? button.textContent : "所有文章";
+      const label = slug ? button.textContent.trim() : "所有文章";
       archive.href = slug ? "/categories/" + slug + "/" : "/posts/";
       archive.querySelector("span")!.textContent =
         label + "（" + button.dataset.count + "）";

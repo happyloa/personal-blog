@@ -31,7 +31,7 @@ export async function GET(context) {
     // 前者讓閱讀器知道 feed 的正規位置，後者避免每次抓取都當成有更新。
     customData: [
       `<language>zh-tw</language>`,
-      `<lastBuildDate>${new Date(latest).toUTCString()}</lastBuildDate>`,
+      `<lastBuildDate>${latest.toUTCString()}</lastBuildDate>`,
       `<atom:link href="${feedURL}" rel="self" type="application/rss+xml" />`,
     ].join(""),
   });
