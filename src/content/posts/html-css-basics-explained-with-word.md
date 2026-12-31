@@ -241,8 +241,8 @@ CSS 的基礎其實不難，就是「選擇器 + 屬性 + 值」的組合。建�
 
 ---
 
-- [MDN Web Docs — HTML 入門](https://developer.mozilla.org/zh-TW/docs/Learn/HTML/Introduction_to_HTML)
-- [MDN Web Docs — CSS 入門](https://developer.mozilla.org/zh-TW/docs/Learn/CSS/First_steps)
+- [MDN Web Docs — HTML 入門](https://developer.mozilla.org/zh-TW/docs/Learn_web_development/Core/Structuring_content)
+- [MDN Web Docs — CSS 入門](https://developer.mozilla.org/zh-TW/docs/Learn_web_development/Core/Styling_basics)
 
 ---
 

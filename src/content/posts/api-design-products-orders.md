@@ -27,7 +27,7 @@ category: tech-deep-dive
 
 </div>
 
-這裡把商品和訂單當成「資源」，也就是 API 操作的對象。網址指出對象，HTTP 方法說明動作。[Microsoft 的 API 設計指南](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design#organize-the-api-design-around-resources)也從這個方向談起。
+這裡把商品和訂單當成「資源」，也就是 API 操作的對象。網址指出對象，HTTP 方法說明動作。[Microsoft 的 API 設計指南](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design#define-restful-web-api-resource-uris)也從這個方向談起。
 
 我會先把這幾個請求的範例寫好，和串接的人一起確認。像是訂單成立算不算付款成功、缺貨時整張單都拒絕還是保留能買的商品，得先有答案，後面才知道程式該做什麼。
 

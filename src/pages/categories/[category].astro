@@ -31,10 +31,7 @@ const posts = allPosts.filter((post) => post.data.category === categorySlug);
     <p class="eyebrow" lang="en">
       02 / {categorySlug}
     </p>
-    <h1>
-      {categoryInfo.name}
-      <span class="text-primary">.</span>
-    </h1>
+    <h1>{[categoryInfo.name, <span class="text-primary">.</span>]}</h1>
     <p>{categoryInfo.description}</p>
     <p class="archive-count">共 {posts.length} 篇文章</p>
   </header>

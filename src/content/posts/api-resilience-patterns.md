@@ -228,7 +228,7 @@ async function processPayment(data, idempotencyKey) {
 }
 ```
 
-像扣款這種非冪等（non-idempotent）操作，重試前務必確認 API 支援 Idempotency Key，否則 Timeout 後重試可能造成重複扣款。上面範例的 key 代表一次付款嘗試，這次嘗試的每次重送都帶同一把 key。以 [Stripe](https://docs.stripe.com/api/idempotent_requests) 為例，端點開始執行並存下結果後，在鍵值還沒被清掉前，用相同的 key 和參數重送，拿到的會是前一次的狀態碼和內容，連 500 也可能一樣。不過原請求還在處理時就重送，可能會收到衝突錯誤（例如 409），要稍後再查詢結果或重試。
+像扣款這種非冪等（non-idempotent）操作，重試前務必確認 API 支援 Idempotency Key，否則 Timeout 後重試可能造成重複扣款。上面範例的 key 代表一次付款嘗試，這次嘗試的每次重送都帶同一把 key。以 [Stripe API v1](https://docs.stripe.com/api/idempotent_requests) 為例，端點開始執行並存下結果後，在鍵值還沒被清掉前，用相同的 key 和參數重送，拿到的會是前一次的狀態碼和內容，連 500 也可能一樣。不過原請求還在處理時就重送，可能會收到衝突錯誤（例如 409），要稍後再查詢結果或重試。
 
 如果直接拿 `orderId` 當 key，使用者第一次刷卡被拒、換卡重付同一筆訂單時，會撞到同一把 key，可能拿到上次的拒絕結果，或因為內容不同而被拒絕。所以換卡或重新付款時，要建立新的付款嘗試，並產生新的 key。
 

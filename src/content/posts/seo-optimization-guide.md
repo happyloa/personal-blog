@@ -2,7 +2,7 @@
 title: 網站 SEO 優化攻略 — 從技術面提升搜尋排名的實戰經驗（2026 更新版）
 description: 從網站 SEO 專案經驗出發，整理索引、HTML 結構、Core Web Vitals 與量測方式，也看看 AI Overviews 出現後需要留意哪些變化。
 date: 2026-01-30
-updated: 2026-12-15
+updated: 2026-12-31
 category: tech-deep-dive
 ---
 
@@ -20,7 +20,7 @@ Google 在 2025 年 7 月 23 日的[第二季財報電話會議](https://abc.xyz
 
 ### 用 E-E-A-T 檢查內容依據
 
-Google 用 E-E-A-T 這幾個面向評估內容品質。[官方內容品質說明](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)也提醒，E-E-A-T 本身不是獨立的排名因子，也不能保證內容會被 AI 引用，但可以拿來檢查文章是否交代清楚經驗和依據：
+Google 用 E-E-A-T 這幾個面向評估內容品質。[官方內容品質說明](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)也提醒，E-E-A-T 本身不是獨立的排名因子。做到這幾點，不保證內容會被 AI 引用，但可以拿來檢查文章是否交代清楚經驗和依據：
 
 - **Experience（經驗）**：第一手經驗
 - **Expertise（專業）**：專業知識
@@ -57,7 +57,7 @@ Google 沒有規定 Meta Description 的字數上限，顯示時會依裝置和�
 - **交代自己的經驗與依據**：例如做過的調整、觀察到的結果，以及方法的限制
 - **依內容選擇結構化資料**：Google 的 AI 搜尋不要求特別加入 `FAQPage` 或 `HowTo`。標記要和頁面內容一致，加了也不保證會被引用
 
-Google 的 [AI 搜尋文件](https://developers.google.com/search/docs/appearance/ai-features)說明，頁面仍需先能被索引、符合摘要顯示資格；沒有另一套特別的 AI 標記要求。
+Google 的 [AI 搜尋文件](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)說明，頁面仍需先能被索引、符合摘要顯示資格；沒有另一套特別的 AI 標記要求。另外，Search Console 的[生成式 AI 功能設定](https://support.google.com/webmasters/answer/16908024)預設是納入，如果曾經改成排除，網站就不會出現在這些功能裡。
 
 ## Core Web Vitals 與優化目標
 

@@ -208,9 +208,11 @@
     text-decoration: none;
     overflow-wrap: anywhere;
   }
+  /* 用內陰影畫左側線，標示目前段落時目錄文字不會位移。 */
   .toc-link[aria-current] {
     color: var(--color-primary);
     background: var(--color-surface);
+    box-shadow: inset 2px 0 0 var(--color-primary);
   }
   .toc-nested {
     margin-left: 12px;
@@ -992,11 +994,6 @@
 
   .skip-link {
     @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-base;
-  }
-
-  /* 用內陰影畫左側線，標示目前段落時目錄文字不會位移。 */
-  .toc-link[aria-current] {
-    box-shadow: inset 2px 0 0 var(--color-primary);
   }
 
   /* 一律可水平捲動，不分視窗寬度。原本只在 ≤768px 才打開 overflow-x，

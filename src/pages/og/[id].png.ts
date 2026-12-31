@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 const require = createRequire(import.meta.url);
 for (const subset of ["latin", "chinese-traditional"]) {
   const path = require.resolve(
-    `@fontsource/noto-sans-tc/files/noto-sans-tc-${subset}-700-normal.woff`,
+    `@fontsource/noto-sans-tc/files/noto-sans-tc-${subset}-700-normal.woff2`,
   );
   if (!GlobalFonts.registerFromPath(path, subset)) throw new Error(path);
 }
